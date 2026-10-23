@@ -27,8 +27,8 @@ services:
       # Taken from the host environment or the local .env (gitignored).
       JWT_SECRET: ${JWT_SECRET:-}
       # How core reaches the other two services, from .env like the rest.
-      SCHEDULING_URL: ${SCHEDULING_URL:-}
-      NOTIFY_URL: ${NOTIFY_URL:-}
+      SCHEDULING_URL: ${SCHEDULING_URL:-http://scheduling:3002}
+      NOTIFY_URL: ${NOTIFY_URL:-http://notify:3003}
       # OpenTelemetry exporter settings, passed through
       # when set. An external grader sets both to receive traces.
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
