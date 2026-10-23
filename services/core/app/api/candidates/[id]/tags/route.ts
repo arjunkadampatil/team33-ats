@@ -25,7 +25,7 @@ export async function GET(request: Request, { params }: RouteParams): Promise<Ne
   const companyId = request.headers.get("x-auth-company-id");
 
   if (!UUID_PATTERN.test(id)) {
-    return errorResponse(400, "VALIDATION", "candidate id must be a valid UUID");
+    return errorResponse(404, "NOT_FOUND", "candidate not found");
   }
   if (!(await candidateExists(id, companyId))) {
     return errorResponse(404, "NOT_FOUND", "candidate not found");
@@ -44,7 +44,7 @@ export async function POST(request: Request, { params }: RouteParams): Promise<N
   const body = (await request.json().catch(() => ({}))) as { tag?: unknown };
 
   if (!UUID_PATTERN.test(id)) {
-    return errorResponse(400, "VALIDATION", "candidate id must be a valid UUID");
+    return errorResponse(404, "NOT_FOUND", "candidate not found");
   }
   if (typeof body.tag !== "string" || body.tag.trim().length === 0) {
     return errorResponse(400, "VALIDATION", "tag is required and must be a non-empty string");

@@ -144,7 +144,7 @@ describe("candidate tags", () => {
 
   it("returns a 4xx for a malformed candidate id", async () => {
     const response = await request(CORE_URL).get("/api/candidates/not-a-uuid/tags").set(authHeader(token));
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe("VALIDATION");
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("NOT_FOUND");
   });
 });

@@ -24,7 +24,7 @@ export async function DELETE(request: Request, { params }: RouteParams): Promise
   const companyId = request.headers.get("x-auth-company-id");
 
   if (!UUID_PATTERN.test(id)) {
-    return errorResponse(400, "VALIDATION", "candidate id must be a valid UUID");
+    return errorResponse(404, "NOT_FOUND", "candidate not found");
   }
 
   const candidate = await pool.query("SELECT 1 FROM candidates WHERE id = $1 AND company_id = $2", [id, companyId]);
