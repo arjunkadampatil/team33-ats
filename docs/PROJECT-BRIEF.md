@@ -19,14 +19,35 @@ Over the semester you will run the system on your own machine, deploy it, restru
 
 ### The leader
 
-Your team has one leader at a time. The leader changes every few weeks on the course calendar. Only the current leader approves pull requests and merges them into `main`. Everyone else opens pull requests and reviews their teammates' pull requests.
+Each member has a lead number: Lead 1 to Lead 3, or Lead 1 to Lead 4 in a team of four. Lead 1 is the member who led Milestone 1. The team chooses Lead 2 onward in Milestone 2, Task 0.
+
+Each lead runs the tasks listed against their number in the tables below. The lead for a task approves and merges its pull requests. When that lead opened the pull request, a teammate approves it and the lead merges it. Everyone opens pull requests and reviews their teammates' pull requests.
+
+Milestone 2's leads should be members who are on campus until 5 Nov. If no member is, the team finishes those tasks early, while its lead is still on campus.
+
+Teams of 3:
+
+| Lead | Leads | Tasks |
+| --- | --- | --- |
+| Lead 1 | Milestone 1 (done), then Milestone 3 Tasks 8 to 12 | 8 |
+| Lead 2 | Milestone 2 Tasks 1 to 7, then frontend Tasks 1 and 2 | 9 |
+| Lead 3 | Frontend Tasks 3 and 4, then Milestone 3 Tasks 1 to 7 | 9 |
+
+Teams of 4:
+
+| Lead | Leads | Tasks |
+| --- | --- | --- |
+| Lead 1 | Milestone 1 (done), then Milestone 3 Tasks 10 to 12 | 6 |
+| Lead 2 | Milestone 2 Tasks 1 to 5, then frontend Tasks 1 and 2 | 7 |
+| Lead 3 | Milestone 2 Tasks 6 and 7, frontend Tasks 3 and 4, then Milestone 3 Tasks 1 to 3 | 7 |
+| Lead 4 | Milestone 3 Tasks 4 to 9 | 6 |
 
 ### Splitting the work
 
 1. Turn each task into a GitHub issue. A task is one item from a milestone brief, or a smaller piece you split off it.
 2. Assign each issue to one teammate. Split a large task into several issues so that everyone on the team has one.
 3. Make one branch and one pull request per issue. Write "Closes #12" in the pull request description, with your own issue number, so the issue closes when the pull request merges.
-4. Teammates review the pull request. The leader approves and merges it once CI is green.
+4. Teammates review the pull request. The task's lead approves and merges it once CI is green.
 
 Here is an example. Suppose a brief asks you to let recruiters star candidates, and your team has four members.
 
@@ -37,7 +58,7 @@ Here is an example. Suppose a brief asks you to let recruiters star candidates, 
 | #9 | Tests for the endpoints | Chen |
 | #10 | Handle bad input and repeated requests | Dev |
 
-Each issue becomes one pull request, and the leader merges all four.
+Each issue becomes one pull request, and the task's lead merges all four.
 
 ### Working rules the grader reads
 
@@ -67,7 +88,7 @@ Your team earns one mark for each milestone. Your own mark is the team mark time
 
 ### AI assistants
 
-You may use AI assistants for all of it. Start by having your assistant read the repo, then fill in the empty headings in `CLAUDE.md` with what it needs to know. If your tool reads `AGENTS.md` instead, put the content in `AGENTS.md` and make `CLAUDE.md` the single line `@AGENTS.md`. You answer for what you merge, and the leader reads a pull request before approving it.
+You may use AI assistants for all of it. Start by having your assistant read the repo, then fill in the empty headings in `CLAUDE.md` with what it needs to know. If your tool reads `AGENTS.md` instead, put the content in `AGENTS.md` and make `CLAUDE.md` the single line `@AGENTS.md`. You answer for what you merge, and the task's lead reads a pull request before approving it.
 
 ## How to submit a fix
 
@@ -77,6 +98,6 @@ Each reported problem gets its own pull request, built in this order.
 2. Write a test that reproduces the problem. Commit it, push, and let CI finish. CI must fail on that commit because of that test, not because of a lint error or a broken build.
 3. Commit the fix on top of it, push, and let CI finish again. The same test must pass.
 4. Mark the pull request ready for review and fill in every section of the PR form: the report label from the milestone brief (for example `M1-R1`), what changed for a user, the file and line of the cause, the failing commit, the passing commit, and the name of the test.
-5. The leader merges it with a merge commit. Squash and rebase merges are switched off.
+5. The task's lead merges it with a merge commit. Squash and rebase merges are switched off.
 
 The grader checks each field against GitHub, including that the file you name is one your pull request changes. Leave the history as merged. The grader reads the two commits you named, and a rewrite hides them.

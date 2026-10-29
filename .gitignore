@@ -9,4 +9,5 @@ next-env.d.ts
 junit.xml
 backups/*.sql
 .env
+services/notify/.env.local
 .codegraph/
