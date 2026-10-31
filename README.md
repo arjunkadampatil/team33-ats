@@ -4,8 +4,6 @@
 - (Lead 3) Maneesh Sakhwar : https://github.com/manish404debug
 - (Lead 4) Arjun Kadam : https://github.com/arjunkadampatil
 
-
-
 # cps-template
 
 A multi-tenant applicant tracking system: three Node services (`svc-core`,
