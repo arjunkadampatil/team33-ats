@@ -3,7 +3,7 @@ on:
 
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }} # org variable CI_RUNS_ON moves CI to the course runners
     timeout-minutes: 5
     env:
       # This job needs a working stack to run the visible suite against, so
@@ -42,8 +42,10 @@ jobs:
       # connection-refused, not a real regression.
       - name: Wait for the images
         run: |
-          until [ -f "$RUNNER_TEMP/build.rc" ]; do sleep 1; done
+          # Bounded: a build that dies without writing build.rc would otherwise wait out the job timeout.
+          for _ in $(seq 1 180); do [ -f "$RUNNER_TEMP/build.rc" ] && break; sleep 1; done
           cat "$RUNNER_TEMP/build.log"
+          [ -f "$RUNNER_TEMP/build.rc" ] || { echo "::error::The image build did not finish within 3 minutes."; exit 1; }
           exit "$(cat "$RUNNER_TEMP/build.rc")"
 
       - run: make up

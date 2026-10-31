@@ -6,9 +6,9 @@ Read `docs/PROJECT-BRIEF.md` again before you start. Its working rules apply her
 
 ## Part 1: What you build
 
-No machine grades this. A person marks it by hand. It is worth 5% of the course, is marked out of 25, and is not part of any milestone's mark.
+No machine grades this. A person marks it by hand. It is worth 12.5% of the course, is marked out of 25, and is not part of any milestone's mark.
 
-Finish Milestone 2 first, and start the frontend after Milestone 2 closes on 5 Nov. The frontend is due **Thu 20 Nov, 23:59 IST**. By then, the `## Demo` section from Task 4 must be merged into `main`.
+Start the frontend as soon as your team finishes Milestone 2. You do not have to wait for Milestone 2 to close on 5 Nov. The frontend is due **Thu 20 Nov, 23:59 IST**. By then, the `## Demo` section from Task 4, with the app link and every Loom video link, must be merged into `main`.
 
 The repo has no frontend: no page, no component and no route for one. Build it against the API listed under "HTTP surface" in `docs/ARCHITECTURE.md`. You choose the structure, for example server-rendered pages or a single-page app, and one route or twelve. We grade the app, not your file layout.
 
@@ -59,7 +59,7 @@ Deploy the app. Then add a `## Demo` section to `README.md`, directly under `## 
 
 Every member records their own video and adds their own line.
 
-The team pitch sells the app to a recruiting client. Walk through a recruiter's day using the six flows. The app must stay live at the production URL until marking ends on 23 Nov.
+The team pitch sells the app to a recruiting client. Walk through a recruiter's day using the six flows. The app must stay live at the production URL until at least 30 Nov.
 
 ### What we're not asking for yet
 
@@ -73,4 +73,4 @@ This brief grades no API work and no automated tests. If a flow needs an endpoin
 | 5 | Design system | `docs/DESIGN-SYSTEM.md` covers at least colours, typography, and shape/spacing/shadow/border, and the app visibly follows it |
 | 10 | Your own video (90 s max) | You show code you wrote and explain one choice you made and what you traded away |
 
-Nobody watches anything past a video's time limit. The 25 marks scale to 5% of the course.
+Nobody watches anything past a video's time limit. The 25 marks scale to 12.5% of the course.
