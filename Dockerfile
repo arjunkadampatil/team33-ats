@@ -1,10 +1,11 @@
 # One image for all three services; docker-compose.yml picks each service's
 # folder with `working_dir`. Building it once is faster than three images.
-FROM node:24-alpine
+FROM node:24-trixie-slim
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 # psql for the database scripts in package.json. A 17 client also talks to a 16 server.
-RUN apk add --no-cache postgresql17-client
+# wget for the compose healthchecks.
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client wget && rm -rf /var/lib/apt/lists/*
 WORKDIR /repo
 
 # Every workspace package.json before the install, so source edits do not

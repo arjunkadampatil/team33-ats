@@ -93,6 +93,8 @@ Your task is to give the running system feature flags that change without a rede
 - Set `feature_flags.endpoint` in `deployment.yml` to the path where your flags can be read, for example `/flags`.
 - `GET` on that path with no token returns HTTP 200 and a JSON object that maps each flag name to its value. The object holds at least one flag.
 - A change to a flag's value takes effect in the running system with no new deployment.
+- The template has no flags yet. Keep yours in a table in your database, added by a migration like any other schema change, for example a `feature_flags` table with a `name` and a `value` column. The app reads the table on each request, or caches it for a few minutes at most.
+- To switch a flag, change its value in that table, for example in the Supabase table editor or the Neon SQL editor. A flags file in your repo, such as `flags.json` or `flags.yml`, does not work: changing it needs a merge to `main`, and every merge deploys. An environment variable does not work either: changing one on Railway or Vercel restarts or redeploys the app, even when GitHub shows no deployment.
 
 ## Task 6: delivery
 
@@ -101,7 +103,11 @@ These items are not reports, so they need no failing test first. Each still reac
 - Your system runs in production. `production.url` in `deployment.yml` is its https URL, and `GET /healthz` there returns HTTP 200.
 - Production uses a managed Postgres instance, not the compose database. Fill in `database.provider` (`supabase`, `neon` or `rds`), `database.region` and `database.postgres_major` in `deployment.yml`.
 - Deploy to production twice in a row, then roll back to the previous version. The grader reads this sequence from your repo's GitHub deployments, so deploy from a GitHub Actions job that sets `environment: production`, or through a host that records each deployment on GitHub. A rollback is a revert of the second change followed by a new deploy, or a new deploy of the earlier commit. A host's rollback button may record nothing on GitHub, so it does not count on its own.
-- Switch one of your flags in production without deploying, during the flag window. The window's date and length are announced by email. The grader reads your flags endpoint throughout the window and checks that a value changed with no deployment in between.
+- Switch one of your flags in production without deploying. The flag window opens when the issue "M2 Task 6: flag check is running" appears in your repo, and it lasts until Milestone 2 closes. During the window, the grader reads your flags every 30 minutes, at `production.url` plus `feature_flags.endpoint` from `deployment.yml` on `main`.
+  1. Finish Task 5 first. Your flags endpoint must be merged to `main`, deployed, and listed in `deployment.yml`.
+  2. Change one flag's value in your database, as Task 5 describes.
+  3. Keep the new value for at least 2 hours. 3 hours is safer. Merge nothing to `main` during that time. Every merge deploys, and a deployment between two reads means those reads do not count.
+  4. When the grader sees the change, it opens a second issue, "M2 Task 6: flag change seen". After that you can switch the flag back.
 - `make boundaries` passes. Your code lives in `src/modules/{candidates,scheduling,notifications}/`, and each module exposes only its `index.ts`. No module reaches into another module's internals, the notifications module depends on neither of the other two, and nothing calls `src/lib/internal-http` anymore.
 
 Teams moving to a managed database most often hit these three problems:
