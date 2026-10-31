@@ -49,6 +49,7 @@ Also run before pushing: `pnpm lint`, `pnpm typecheck`. CI runs lint, typecheck,
 - New migration: name it after the current UTC time as a pair of `.up.sql` and `.down.sql` files. Never edit an applied migration.
 - Raw SQL with `$1` parameters through the shared `pool`.
 - Git: one branch and one pull request per issue, "Closes #N" in the description. No direct pushes or force-pushes to `main`. Merge commits only. Commit email must be linked to the author's GitHub account. Commit messages: imperative subject line, body explains why.
+- Commits must not carry a `Co-Authored-By` trailer or any generated-by line. `.claude/settings.json` turns the automatic attribution off for everyone, so keep it committed. Read every commit before pushing: `git log origin/main..HEAD` for the messages and `git diff origin/main` for the code. The lead reads the Commits tab of a pull request before approving it.
 - Bug fixes: first commit is a test that fails in CI for the right reason, second commit is the fix that makes it pass. Do not rewrite history afterwards. Fill in every section of the PR template.
 
 ## Do not touch
