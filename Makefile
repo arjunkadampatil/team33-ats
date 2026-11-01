@@ -20,8 +20,21 @@ test:
 boundaries:
 	pnpm exec depcruise --config .dependency-cruiser.js src
 
+# Dumps and restores run inside the compose db container, so no Postgres client
+# is needed on the host. --clean --if-exists makes a dump safe to restore over a
+# damaged database, and the restore runs as one transaction: it either finishes
+# or changes nothing.
 backup:
-	@echo "backup: not implemented" >&2; exit 1
+	@mkdir -p backups
+	@f="backups/$$(date -u +%Y-%m-%dT%H:%M:%SZ).sql"; \
+	if docker compose exec -T db pg_dump -U postgres -d ats --clean --if-exists --no-owner > "$$f"; then \
+		echo "backup written to $$f"; \
+	else \
+		rm -f "$$f"; echo "backup failed" >&2; exit 1; \
+	fi
 
 restore:
-	@echo "restore: not implemented" >&2; exit 1
+	@test -n "$(FILE)" || { echo "usage: make restore FILE=backups/<timestamp>.sql" >&2; exit 1; }
+	@test -f "$(FILE)" || { echo "restore: file not found: $(FILE)" >&2; exit 1; }
+	@docker compose exec -T db psql -U postgres -d ats -v ON_ERROR_STOP=1 --single-transaction < "$(FILE)" > /dev/null
+	@echo "restored from $(FILE)"
