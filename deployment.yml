@@ -8,7 +8,7 @@ staging:
 agent:
   endpoint: null
 feature_flags:
-  endpoint: null
+  endpoint: /flags
 database:
   provider: null
   region: null
