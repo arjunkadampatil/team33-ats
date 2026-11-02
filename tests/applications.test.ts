@@ -70,4 +70,59 @@ describe("applications", () => {
       .send({ stage: "screening" });
     expect(response.status).toBe(404);
   });
+
+  it("fetches interview details in about the same time as without them (M2-R4)", async () => {
+    // Warm-up: one request of each to warm the cache and connection pool
+    await request(CORE_URL).get("/api/applications?limit=200").set(authHeader(token));
+    await request(CORE_URL).get("/api/applications?include=interviews&limit=200").set(authHeader(token));
+
+    const plainTimes: number[] = [];
+    for (let i = 0; i < 3; i += 1) {
+      const start = performance.now();
+      const res = await request(CORE_URL).get("/api/applications?limit=200").set(authHeader(token));
+      plainTimes.push(performance.now() - start);
+      expect(res.status).toBe(200);
+    }
+
+    const interviewTimes: number[] = [];
+    let lastInterviewRes: request.Response | undefined;
+    for (let i = 0; i < 3; i += 1) {
+      const start = performance.now();
+      const res = await request(CORE_URL).get("/api/applications?include=interviews&limit=200").set(authHeader(token));
+      interviewTimes.push(performance.now() - start);
+      expect(res.status).toBe(200);
+      lastInterviewRes = res;
+    }
+
+    expect(lastInterviewRes).toBeDefined();
+    expect(lastInterviewRes!.body.length).toBe(200);
+    for (const app of lastInterviewRes!.body) {
+      expect(Array.isArray(app.interviews)).toBe(true);
+    }
+
+    const appsWithInterviews = (
+      lastInterviewRes!.body as {
+        id: string;
+        interviews: {
+          id: string;
+          company_id: string;
+          application_id: string;
+          slot_id: string;
+          created_at: string;
+        }[];
+      }[]
+    ).filter((app) => app.interviews.length > 0);
+    expect(appsWithInterviews.length).toBeGreaterThan(0);
+    const firstInterview = appsWithInterviews[0].interviews[0];
+    expect(firstInterview).toHaveProperty("id");
+    expect(firstInterview).toHaveProperty("company_id");
+    expect(firstInterview).toHaveProperty("application_id", appsWithInterviews[0].id);
+    expect(firstInterview).toHaveProperty("slot_id");
+    expect(firstInterview).toHaveProperty("created_at");
+
+    const medianPlain = [...plainTimes].sort((a, b) => a - b)[1];
+    const medianInterviews = [...interviewTimes].sort((a, b) => a - b)[1];
+
+    expect(medianInterviews).toBeLessThan(medianPlain * 5);
+  }, 60_000);
 });
