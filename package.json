@@ -15,7 +15,7 @@
     "build": "pnpm -r --if-present run build",
     "migrate": "node db/migrate.ts",
     "seed": "node db/seed.ts",
-    "db:push": "psql $DATABASE_URL -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public' && pnpm migrate"
+    "db:push": "pnpm migrate"
   },
   "dependencies": {
     "next": "16.3.5",
