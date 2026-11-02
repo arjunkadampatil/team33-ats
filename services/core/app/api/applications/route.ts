@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
 import { pool } from "@cps-template/shared";
-import { schedulingGet } from "../../../../../src/lib/internal-http";
 
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 200;
+
+interface InterviewRow {
+  id: string;
+  company_id: string;
+  application_id: string;
+  slot_id: string;
+  created_at: string;
+}
 
 interface ApplicationRow {
   id: string;
@@ -12,7 +19,7 @@ interface ApplicationRow {
   stage: string;
   created_at: string;
   updated_at: string;
-  interviews?: unknown[];
+  interviews?: InterviewRow[];
 }
 
 export async function GET(request: Request): Promise<NextResponse> {
@@ -41,10 +48,27 @@ export async function GET(request: Request): Promise<NextResponse> {
   const applications = result.rows;
 
   if (include === "interviews") {
-    for (const application of applications) {
-      application.interviews = await schedulingGet<unknown[]>(
-        `/interviews?application_id=${application.id}`,
+    const appIds = applications.map((a) => a.id);
+    const interviewsByAppId = new Map<string, InterviewRow[]>();
+    if (appIds.length > 0) {
+      const interviewsResult = await pool.query<InterviewRow>(
+        `SELECT id, company_id, application_id, slot_id, created_at
+         FROM interviews
+         WHERE company_id = $1 AND application_id = ANY($2)
+         ORDER BY created_at`,
+        [companyId, appIds],
       );
+      for (const row of interviewsResult.rows) {
+        const list = interviewsByAppId.get(row.application_id);
+        if (list) {
+          list.push(row);
+        } else {
+          interviewsByAppId.set(row.application_id, [row]);
+        }
+      }
+    }
+    for (const application of applications) {
+      application.interviews = interviewsByAppId.get(application.id) ?? [];
     }
   }
 
