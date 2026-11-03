@@ -41,6 +41,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # db/migrate.ts imports the compiled dist/ of packages/shared.
+      - run: pnpm exec tsc -b packages/shared
+
       # Migrate before deploying, so new code never runs against an old schema.
       # The session pooler string, because the runner needs prepared statements
       # and advisory locks that the transaction pooler does not support.
