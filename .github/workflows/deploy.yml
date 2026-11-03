@@ -13,7 +13,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The same checks as CI, so a red main is never deployed.
+  ci:
+    uses: ./.github/workflows/reusable-ci.yml
+
   deploy:
+    needs: ci
     # No docker is needed here, so the small runner is enough (course rule).
     runs-on: ubuntu-slim
     timeout-minutes: 10
