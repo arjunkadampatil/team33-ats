@@ -10,6 +10,6 @@ agent:
 feature_flags:
   endpoint: /flags
 database:
-  provider: null
-  region: null
-  postgres_major: null
+  provider: supabase
+  region: ap-south-1
+  postgres_major: 17

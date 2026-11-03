@@ -11,3 +11,4 @@ backups/*.sql
 .env
 services/notify/.env.local
 .codegraph/
+.vercel/
