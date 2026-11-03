@@ -29,6 +29,9 @@ already run on 5432 stops `make up`.
 module-boundary check. Nothing Postgres-related needs to be installed on your
 host. Every database command runs through the compose `db` container.
 
+Production runs at https://team33-core.vercel.app. Every push to `main` deploys
+it through `.github/workflows/deploy.yml`, and `/healthz` shows the deployed commit.
+
 ## Where things are documented
 
 - `docs/PROJECT-BRIEF.md` describes the app and how your team works. Start there.
