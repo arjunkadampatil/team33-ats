@@ -1,7 +1,7 @@
 version: 1
 team: team-33
 production:
-  url: null
+  url: https://team33-core.vercel.app
   frontend: null
 staging:
   url: null
