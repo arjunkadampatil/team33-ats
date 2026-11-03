@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: production
-      url: ${{ steps.deploy.outputs.url }}
+      url: https://team33-core.vercel.app
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
@@ -63,16 +63,16 @@ jobs:
       # not tied to a commit author. GIT_SHA still records the deployed commit
       # for /healthz.
       - name: Deploy the prebuilt output
-        id: deploy
         run: |
           rm -rf .git
-          url=$(vercel deploy --prebuilt --prod --env GIT_SHA=${{ github.sha }} --token=${{ secrets.VERCEL_TOKEN }})
-          echo "url=$url" >> "$GITHUB_OUTPUT"
+          vercel deploy --prebuilt --prod --env GIT_SHA=${{ github.sha }} --token=${{ secrets.VERCEL_TOKEN }}
 
+      # The production domain, not the per-deployment URL that Vercel puts
+      # behind its login by default.
       - name: Check health
         run: |
           for _ in $(seq 1 12); do
-            curl --fail --silent "${{ steps.deploy.outputs.url }}/healthz" && exit 0
+            curl --fail --silent https://team33-core.vercel.app/healthz && exit 0
             sleep 5
           done
           echo "::error::/healthz did not return 200 after the deploy."
