@@ -1,5 +1,3 @@
--- Ensure status column exists on jobs, defaulting to 'open', with allowed values 'open' and 'closed'.
-ALTER TABLE jobs ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed'));
-
--- Index on company_id and status for filtered job listings.
+-- The status column already exists in migrations/20260920102426000_initial-schema.up.sql.
+-- This migration adds an index to optimize filtered job listings by company and status.
 CREATE INDEX IF NOT EXISTS idx_jobs_company_status ON jobs (company_id, status);

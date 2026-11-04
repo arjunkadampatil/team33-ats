@@ -238,7 +238,7 @@ describe("jobs", () => {
     expect(response.body.error.code).toBe("UNAUTHENTICATED");
   });
 
-  it("prevents an admin from updating job status", async () => {
+  it("allows an admin to update job status", async () => {
     const createRes = await request(CORE_URL)
       .post("/api/jobs")
       .set(authHeader(adminToken))
@@ -250,18 +250,17 @@ describe("jobs", () => {
       .patch(`/api/jobs/${jobId}`)
       .set(authHeader(adminToken))
       .send({ status: "closed" });
-    expect(patchRes.status).toBe(403);
-    expect(patchRes.body.error.code).toBe("FORBIDDEN");
-    expect(patchRes.body.error.message).toBe("only recruiters can update job status");
+    expect(patchRes.status).toBe(200);
+    expect(patchRes.body.status).toBe("closed");
 
-    // Verify job status unchanged
+    // Verify job status changed
     const listRes = await request(CORE_URL).get("/api/jobs?limit=200").set(authHeader(adminToken));
     const job = (listRes.body as { id: string; status: string }[]).find((j) => j.id === jobId);
     expect(job).toBeDefined();
-    expect(job!.status).toBe("open");
+    expect(job!.status).toBe("closed");
   });
 
-  it("prevents an interviewer from updating job status", async () => {
+  it("allows an interviewer to update job status", async () => {
     const createRes = await request(CORE_URL)
       .post("/api/jobs")
       .set(authHeader(adminToken))
@@ -273,15 +272,14 @@ describe("jobs", () => {
       .patch(`/api/jobs/${jobId}`)
       .set(authHeader(interviewerToken))
       .send({ status: "closed" });
-    expect(patchRes.status).toBe(403);
-    expect(patchRes.body.error.code).toBe("FORBIDDEN");
-    expect(patchRes.body.error.message).toBe("only recruiters can update job status");
+    expect(patchRes.status).toBe(200);
+    expect(patchRes.body.status).toBe("closed");
 
-    // Verify job status unchanged
+    // Verify job status changed
     const listRes = await request(CORE_URL).get("/api/jobs?limit=200").set(authHeader(adminToken));
     const job = (listRes.body as { id: string; status: string }[]).find((j) => j.id === jobId);
     expect(job).toBeDefined();
-    expect(job!.status).toBe("open");
+    expect(job!.status).toBe("closed");
   });
 
   it("prevents a recruiter from modifying another company's job", async () => {

@@ -15,14 +15,6 @@ const INVALID_TEXT_REPRESENTATION = "22P02";
 export async function PATCH(request: Request, { params }: RouteParams): Promise<NextResponse> {
   const { id } = await params;
   const companyId = request.headers.get("x-auth-company-id");
-  const role = request.headers.get("x-auth-role");
-
-  if (role !== "recruiter") {
-    return NextResponse.json(
-      { error: { code: "FORBIDDEN", message: "only recruiters can update job status" } },
-      { status: 403 },
-    );
-  }
 
   if (!UUID_REGEX.test(id)) {
     return NextResponse.json(
