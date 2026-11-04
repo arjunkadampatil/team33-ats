@@ -6,7 +6,10 @@ export const SCHEDULING_URL = "http://localhost:3002";
 export const NOTIFY_URL = "http://localhost:3003";
 
 export const NORTHWIND_ADMIN = { email: "admin@northwind.test", password: "password123" };
+export const NORTHWIND_RECRUITER = { email: "recruiter1@northwind.test", password: "password123" };
+export const NORTHWIND_INTERVIEWER = { email: "interviewer1@northwind.test", password: "password123" };
 export const ACME_ADMIN = { email: "admin@acme.test", password: "password123" };
+export const ACME_RECRUITER = { email: "recruiter1@acme.test", password: "password123" };
 
 export async function login(credentials: { email: string; password: string }): Promise<string> {
   const response = await request(CORE_URL).post("/auth/login").send(credentials);
