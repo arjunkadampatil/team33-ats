@@ -1,0 +1,85 @@
+name: Seed production
+
+# Loads the demo data from db/seed.ts into the production database, so the
+# frontend can be tried on the production URL with the seed logins
+# (admin@northwind.test / password123). It runs only when started by hand.
+#
+# The seed empties the app's tables before it inserts (not feature_flags and
+# not the migrations table), so the job stops when production already has
+# users, unless "replace_existing" is ticked. It sets no environment, so
+# GitHub records no deployment for it.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "seed production" to confirm'
+        required: true
+        type: string
+      replace_existing:
+        description: "Empty and reseed even if production already has users"
+        required: false
+        type: boolean
+        default: false
+
+# Shares the deploy queue, so it never runs while a deploy migrates.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    env:
+      # The session pooler string, like the migrate step in deploy.yml.
+      DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+    steps:
+      - name: Check the confirmation
+        if: inputs.confirm != 'seed production'
+        run: |
+          echo "::error::Type exactly: seed production"
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      # pnpm must exist before setup-node, because `cache: pnpm` calls it.
+      - run: corepack enable pnpm
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # db/seed.ts imports the compiled dist/ of packages/shared.
+      - run: pnpm exec tsc -b packages/shared
+
+      - name: Stop if production already has users
+        if: ${{ !inputs.replace_existing }}
+        run: |
+          users=$(node --input-type=module -e '
+            import pg from "pg";
+            const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+            await client.connect();
+            const { rows } = await client.query("SELECT count(*)::int AS n FROM users");
+            await client.end();
+            console.log(rows[0].n);
+          ')
+          echo "Users in production: $users"
+          if [ "$users" != "0" ]; then
+            echo "::error::Production already has $users users. Nothing was changed. Tick replace_existing to empty and reseed."
+            exit 1
+          fi
+
+      - name: Seed the production database
+        run: pnpm seed
+
+      - name: Check a seed login on production
+        run: |
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            -X POST https://team33-core.vercel.app/auth/login \
+            -H 'content-type: application/json' \
+            -d '{"email":"admin@northwind.test","password":"password123"}')
+          echo "POST /auth/login returned $code"
+          test "$code" = "200"
