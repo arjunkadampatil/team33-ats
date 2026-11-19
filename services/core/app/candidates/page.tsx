@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiFetch, getToken } from "../lib/api.ts";
-import { Button } from "../components/Button.tsx";
-import { Card } from "../components/Card.tsx";
-import { Input } from "../components/Input.tsx";
-import { EmptyState, ErrorState, Loading } from "../components/States.tsx";
+import { apiFetch, getToken } from "../lib/api";
+import { Button } from "../components/Button";
+import { Card } from "../components/Card";
+import { Input } from "../components/Input";
+import { EmptyState, ErrorState, Loading } from "../components/States";
 
 interface Candidate {
   id: string;
