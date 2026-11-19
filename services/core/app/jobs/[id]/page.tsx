@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { apiFetch, getToken } from "../../lib/api";
+import { useParams } from "next/navigation";
+import { apiRequest } from "../../lib/api";
 import { STAGES, type Stage } from "../../lib/stages";
 import { Card } from "../../components/Card";
 import { EmptyState, ErrorState, Loading } from "../../components/States";
@@ -27,7 +27,7 @@ const PAGE_SIZE = 200;
 async function loadApplications(jobId: string): Promise<Application[]> {
   const all: Application[] = [];
   for (let offset = 0; ; offset += PAGE_SIZE) {
-    const page = await apiFetch<Application[]>(
+    const page = await apiRequest<Application[]>(
       `/api/applications?job_id=${jobId}&include=candidate&limit=${PAGE_SIZE}&offset=${offset}`,
     );
     all.push(...page);
@@ -36,7 +36,6 @@ async function loadApplications(jobId: string): Promise<Application[]> {
 }
 
 export default function JobBoardPage() {
-  const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const [job, setJob] = useState<Job | null>(null);
   const [applications, setApplications] = useState<Application[]>([]);
@@ -44,12 +43,8 @@ export default function JobBoardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!getToken()) {
-      router.replace("/login");
-      return;
-    }
     let cancelled = false;
-    Promise.all([apiFetch<Job[]>("/api/jobs?limit=200"), loadApplications(id)])
+    Promise.all([apiRequest<Job[]>("/api/jobs?limit=200"), loadApplications(id)])
       .then(([jobs, rows]) => {
         if (cancelled) return;
         setJob(jobs.find((j) => j.id === id) ?? null);
@@ -64,7 +59,7 @@ export default function JobBoardPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, router]);
+  }, [id]);
 
   if (loading) return <Loading label="Loading applications..." />;
 
