@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import request from "supertest";
 import { randomUUID } from "node:crypto";
-import { CORE_URL, NORTHWIND_ADMIN, login, authHeader } from "./helpers.js";
+import { CORE_URL, NORTHWIND_ADMIN, ACME_ADMIN, login, authHeader } from "./helpers.js";
 
 describe("applications", () => {
   let token: string;
@@ -125,4 +125,68 @@ describe("applications", () => {
 
     expect(medianInterviews).toBeLessThan(medianPlain * 5);
   }, 60_000);
+});
+
+describe("applications for one job, with candidates", () => {
+  let token: string;
+  let acmeToken: string;
+  let jobId: string;
+
+  beforeAll(async () => {
+    token = await login(NORTHWIND_ADMIN);
+    acmeToken = await login(ACME_ADMIN);
+    const sample = await request(CORE_URL).get("/api/applications?limit=1").set(authHeader(token));
+    jobId = sample.body[0].job_id as string;
+  });
+
+  it("filters by job_id", async () => {
+    const response = await request(CORE_URL)
+      .get(`/api/applications?job_id=${jobId}&limit=200`)
+      .set(authHeader(token));
+    expect(response.status).toBe(200);
+    expect(response.body.length).toBeGreaterThan(0);
+    for (const application of response.body as { job_id: string }[]) {
+      expect(application.job_id).toBe(jobId);
+    }
+  });
+
+  it("returns nothing for another company's job_id", async () => {
+    const response = await request(CORE_URL)
+      .get(`/api/applications?job_id=${jobId}`)
+      .set(authHeader(acmeToken));
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  });
+
+  it("rejects a malformed job_id with 400", async () => {
+    const response = await request(CORE_URL)
+      .get("/api/applications?job_id=not-a-uuid")
+      .set(authHeader(token));
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION");
+  });
+
+  it("adds each application's candidate with include=candidate", async () => {
+    const response = await request(CORE_URL)
+      .get(`/api/applications?job_id=${jobId}&include=candidate&limit=5`)
+      .set(authHeader(token));
+    expect(response.status).toBe(200);
+    const first = response.body[0] as { candidate_id: string; candidate: { id: string; name: string; email: string } };
+    expect(first.candidate.id).toBe(first.candidate_id);
+
+    const candidate = await request(CORE_URL).get(`/api/candidates/${first.candidate_id}`).set(authHeader(token));
+    expect(first.candidate.name).toBe(candidate.body.name);
+    expect(first.candidate.email).toBe(candidate.body.email);
+  });
+
+  it("combines include=interviews,candidate", async () => {
+    const response = await request(CORE_URL)
+      .get("/api/applications?include=interviews,candidate&limit=5")
+      .set(authHeader(token));
+    expect(response.status).toBe(200);
+    for (const application of response.body as { interviews: unknown[]; candidate: unknown }[]) {
+      expect(Array.isArray(application.interviews)).toBe(true);
+      expect(application.candidate).toBeTruthy();
+    }
+  });
 });
