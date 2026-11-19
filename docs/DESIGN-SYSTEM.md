@@ -85,6 +85,7 @@ Page content is at most 1100px wide and centred, with 24px of padding at the sid
 | Button | `components/Button.tsx` | `primary`, `secondary` or `danger`; shows "Please wait..." while `loading` |
 | Input | `components/Input.tsx` | Label above, error text below in `--color-danger` |
 | Card | `components/Card.tsx` | Surface, border, `--radius-md`, `--shadow-card` |
+| Job board | classes `board`, `board-column`, `board-cards` | One column per stage, in stage order, with the stage badge and a count; columns wrap on narrow screens |
 | Loading, EmptyState, ErrorState | `components/States.tsx` | Every page that loads data shows one of these while it has no rows to show |
 | Stage badge | class `badge stage-<name>` | Text in the stage colour on a light tint |
 
