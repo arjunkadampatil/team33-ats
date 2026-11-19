@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { apiFetch, getToken } from "../lib/api";
+import { apiRequest } from "../lib/api";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Input } from "../components/Input";
@@ -19,8 +18,6 @@ const PAGE_SIZE = 20;
 const SEARCH_DELAY_MS = 300;
 
 export default function CandidatesPage() {
-  const router = useRouter();
-  const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
@@ -30,15 +27,6 @@ export default function CandidatesPage() {
   const search = query.trim();
 
   useEffect(() => {
-    if (!getToken()) {
-      router.replace("/login");
-      return;
-    }
-    setReady(true);
-  }, [router]);
-
-  useEffect(() => {
-    if (!ready) return;
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -49,7 +37,7 @@ export default function CandidatesPage() {
         const path = search
           ? `/api/candidates/search?q=${encodeURIComponent(search)}`
           : `/api/candidates?limit=${PAGE_SIZE}&offset=${offset}`;
-        apiFetch<Candidate[]>(path)
+        apiRequest<Candidate[]>(path)
           .then((rows) => {
             if (!cancelled) setCandidates(rows);
           })
@@ -67,14 +55,12 @@ export default function CandidatesPage() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [ready, search, offset]);
+  }, [search, offset]);
 
   function onQueryChange(value: string) {
     setQuery(value);
     setOffset(0);
   }
-
-  if (!ready) return <Loading />;
 
   return (
     <div className="container">
