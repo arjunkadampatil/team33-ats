@@ -18,7 +18,7 @@ export function Input({ id, label, error, className, ...rest }: InputProps) {
         {...rest}
       />
       {error ? (
-        <span id={`${id}-error`} className="field-error">
+        <span id={`${id}-error`} className="field-error" role="alert">
           {error}
         </span>
       ) : null}
