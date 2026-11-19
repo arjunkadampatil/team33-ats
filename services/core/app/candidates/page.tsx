@@ -77,12 +77,13 @@ export default function CandidatesPage() {
   if (!ready) return <Loading />;
 
   return (
-    <section>
+    <div className="container">
       <h1>Candidates</h1>
       <Input
+        id="candidate-search"
+        label="Search candidates"
         type="search"
-        aria-label="Search candidates"
-        placeholder="Search by name, email or resume"
+        placeholder="Name, email or resume"
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
       />
@@ -94,12 +95,12 @@ export default function CandidatesPage() {
       ) : candidates.length === 0 ? (
         <EmptyState message="No candidates found" />
       ) : (
-        <ul>
+        <ul className="list">
           {candidates.map((candidate) => (
             <li key={candidate.id}>
               <Card>
-                <strong>{candidate.name}</strong>
-                <span>{candidate.email}</span>
+                <h3>{candidate.name}</h3>
+                <p className="muted">{candidate.email}</p>
               </Card>
             </li>
           ))}
@@ -107,17 +108,25 @@ export default function CandidatesPage() {
       )}
 
       {search ? (
-        <p>Search shows up to 50 matches.</p>
+        <p className="muted">Search shows up to 50 matches.</p>
       ) : (
-        <nav aria-label="Pages">
-          <Button disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>
+        <nav className="pager" aria-label="Pages">
+          <Button
+            variant="secondary"
+            disabled={offset === 0 || loading}
+            onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+          >
             Previous
           </Button>
-          <Button disabled={candidates.length < PAGE_SIZE || loading} onClick={() => setOffset(offset + PAGE_SIZE)}>
+          <Button
+            variant="secondary"
+            disabled={candidates.length < PAGE_SIZE || loading}
+            onClick={() => setOffset(offset + PAGE_SIZE)}
+          >
             Next
           </Button>
         </nav>
       )}
-    </section>
+    </div>
   );
 }
