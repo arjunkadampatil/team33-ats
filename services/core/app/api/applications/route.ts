@@ -20,21 +20,43 @@ interface ApplicationRow {
   created_at: string;
   updated_at: string;
   interviews?: InterviewRow[];
+  candidate?: CandidateSummary | null;
 }
+
+interface CandidateSummary {
+  id: string;
+  name: string;
+  email: string;
+}
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function GET(request: Request): Promise<NextResponse> {
   const companyId = request.headers.get("x-auth-company-id");
   const url = new URL(request.url);
   const stage = url.searchParams.get("stage");
-  const include = url.searchParams.get("include");
+  const jobId = url.searchParams.get("job_id");
+  // include takes a comma-separated list, for example include=interviews,candidate.
+  const include = new Set((url.searchParams.get("include") ?? "").split(","));
   const limit = Math.min(Number(url.searchParams.get("limit") ?? DEFAULT_LIMIT) || DEFAULT_LIMIT, MAX_LIMIT);
   const offset = Number(url.searchParams.get("offset") ?? 0) || 0;
+
+  if (jobId !== null && !UUID_REGEX.test(jobId)) {
+    return NextResponse.json(
+      { error: { code: "VALIDATION", message: "job_id must be a uuid" } },
+      { status: 400 },
+    );
+  }
 
   const params: unknown[] = [companyId];
   let where = "company_id = $1";
   if (stage) {
     params.push(stage);
     where += ` AND stage = $${params.length}`;
+  }
+  if (jobId) {
+    params.push(jobId);
+    where += ` AND job_id = $${params.length}`;
   }
   params.push(limit, offset);
   const limitIndex = params.length - 1;
@@ -47,7 +69,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   );
   const applications = result.rows;
 
-  if (include === "interviews") {
+  if (include.has("interviews")) {
     const appIds = applications.map((a) => a.id);
     const interviewsByAppId = new Map<string, InterviewRow[]>();
     if (appIds.length > 0) {
@@ -69,6 +91,24 @@ export async function GET(request: Request): Promise<NextResponse> {
     }
     for (const application of applications) {
       application.interviews = interviewsByAppId.get(application.id) ?? [];
+    }
+  }
+
+  // One query for every candidate on the page, the same way as interviews above.
+  if (include.has("candidate")) {
+    const candidateIds = [...new Set(applications.map((a) => a.candidate_id))];
+    const candidatesById = new Map<string, CandidateSummary>();
+    if (candidateIds.length > 0) {
+      const candidatesResult = await pool.query<CandidateSummary>(
+        "SELECT id, name, email FROM candidates WHERE company_id = $1 AND id = ANY($2)",
+        [companyId, candidateIds],
+      );
+      for (const row of candidatesResult.rows) {
+        candidatesById.set(row.id, row);
+      }
+    }
+    for (const application of applications) {
+      application.candidate = candidatesById.get(application.candidate_id) ?? null;
     }
   }
 
