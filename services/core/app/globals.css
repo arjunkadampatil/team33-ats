@@ -280,3 +280,26 @@ input:focus-visible {
 .stage-offer { --badge-color: var(--stage-offer); }
 .stage-hired { --badge-color: var(--stage-hired); }
 .stage-rejected { --badge-color: var(--stage-rejected); }
+
+/* Lists of cards and their Previous / Next controls */
+.list {
+  list-style: none;
+  margin: var(--space-4) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.list h3 {
+  margin: 0 0 var(--space-1);
+}
+
+.list p {
+  margin: 0;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

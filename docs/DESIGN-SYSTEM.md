@@ -87,6 +87,8 @@ Page content is at most 1100px wide and centred, with 24px of padding at the sid
 | Card | `components/Card.tsx` | Surface, border, `--radius-md`, `--shadow-card` |
 | Loading, EmptyState, ErrorState | `components/States.tsx` | Every page that loads data shows one of these while it has no rows to show |
 | Stage badge | class `badge stage-<name>` | Text in the stage colour on a light tint |
+| List | class `list` | A list of cards with `--space-3` between them |
+| Pager | class `pager` | Previous and Next buttons (`secondary`), right-aligned |
 
 ## Rules
 
