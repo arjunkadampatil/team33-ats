@@ -255,6 +255,11 @@ input:focus-visible {
   font: inherit;
 }
 
+textarea.input {
+  resize: vertical;
+  min-height: 80px;
+}
+
 .input:focus {
   border-color: var(--color-primary);
 }
