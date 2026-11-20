@@ -9,6 +9,22 @@ interface PatchBody {
   stage?: unknown;
 }
 
+interface ApplicationDetailRow {
+  app_id: string;
+  app_candidate_id: string;
+  app_job_id: string;
+  app_stage: string;
+  app_created_at: string;
+  app_updated_at: string;
+  candidate_id: string | null;
+  candidate_name: string | null;
+  candidate_email: string | null;
+  candidate_resume_text: string | null;
+  job_id: string | null;
+  job_title: string | null;
+  job_description: string | null;
+}
+
 interface ApplicationDetail {
   id: string;
   candidate_id: string;
@@ -16,13 +32,13 @@ interface ApplicationDetail {
   stage: string;
   created_at: string;
   updated_at: string;
-  candidate?: {
+  candidate: {
     id: string;
     name: string;
     email: string;
     resume_text?: string;
   } | null;
-  job?: {
+  job: {
     id: string;
     title: string;
     description?: string;
@@ -33,10 +49,28 @@ export async function GET(request: Request, { params }: RouteParams): Promise<Ne
   const { id } = await params;
   const companyId = request.headers.get("x-auth-company-id");
 
-  const result = await pool.query<ApplicationDetail>(
-    `SELECT a.id, a.candidate_id, a.job_id, a.stage, a.created_at, a.updated_at,
-            c.id as candidate_id, c.name as candidate_name, c.email as candidate_email, c.resume_text as candidate_resume,
-            j.id as job_id, j.title as job_title, j.description as job_description
+  if (!companyId) {
+    return NextResponse.json(
+      { error: { code: "UNAUTHENTICATED", message: "company_id required" } },
+      { status: 401 },
+    );
+  }
+
+  const result = await pool.query<ApplicationDetailRow>(
+    `SELECT
+       a.id as app_id,
+       a.candidate_id as app_candidate_id,
+       a.job_id as app_job_id,
+       a.stage as app_stage,
+       a.created_at as app_created_at,
+       a.updated_at as app_updated_at,
+       c.id as candidate_id,
+       c.name as candidate_name,
+       c.email as candidate_email,
+       c.resume_text as candidate_resume_text,
+       j.id as job_id,
+       j.title as job_title,
+       j.description as job_description
      FROM applications a
      LEFT JOIN candidates c ON a.candidate_id = c.id
      LEFT JOIN jobs j ON a.job_id = j.id
@@ -53,23 +87,27 @@ export async function GET(request: Request, { params }: RouteParams): Promise<Ne
 
   const row = result.rows[0];
   const application: ApplicationDetail = {
-    id: row.id,
-    candidate_id: row.candidate_id,
-    job_id: row.job_id,
-    stage: row.stage,
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-    candidate: {
-      id: row.candidate_id,
-      name: (row as any).candidate_name,
-      email: (row as any).candidate_email,
-      resume_text: (row as any).candidate_resume,
-    },
-    job: {
-      id: row.job_id,
-      title: (row as any).job_title,
-      description: (row as any).job_description,
-    },
+    id: row.app_id,
+    candidate_id: row.app_candidate_id,
+    job_id: row.app_job_id,
+    stage: row.app_stage,
+    created_at: row.app_created_at,
+    updated_at: row.app_updated_at,
+    candidate: row.candidate_id && row.candidate_name && row.candidate_email
+      ? {
+          id: row.candidate_id,
+          name: row.candidate_name,
+          email: row.candidate_email,
+          resume_text: row.candidate_resume_text ?? undefined,
+        }
+      : null,
+    job: row.job_id && row.job_title
+      ? {
+          id: row.job_id,
+          title: row.job_title,
+          description: row.job_description ?? undefined,
+        }
+      : null,
   };
 
   return NextResponse.json(application);
