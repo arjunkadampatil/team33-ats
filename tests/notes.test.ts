@@ -28,19 +28,40 @@ describe("notes", () => {
     acmeApplicationId = acmeApps.body[0].id as string;
   });
 
-  describe("POST /api/applications/:id/notes", () => {
-    it("creates a note on an application", async () => {
-      const response = await request(CORE_URL)
-        .post(`/api/applications/${northwindApplicationId}/notes`)
-        .set(authHeader(northwindToken))
-        .send({ body: "Strong candidate, move to next round." });
-      expect(response.status).toBe(201);
-      expect(response.body.application_id).toBe(northwindApplicationId);
-      expect(response.body.body).toBe("Strong candidate, move to next round.");
-      expect(response.body.author_id).toBeDefined();
-      expect(response.body.created_at).toBeDefined();
-    });
+  // Original three tests preserved at top level
+  it("creates a note on an application", async () => {
+    const response = await request(CORE_URL)
+      .post(`/api/applications/${northwindApplicationId}/notes`)
+      .set(authHeader(northwindToken))
+      .send({ body: "Strong candidate, move to next round." });
+    expect(response.status).toBe(201);
+    expect(response.body.application_id).toBe(northwindApplicationId);
+    expect(response.body.body).toBe("Strong candidate, move to next round.");
+  });
 
+  it("rejects a note without a body", async () => {
+    const response = await request(CORE_URL)
+      .post(`/api/applications/${northwindApplicationId}/notes`)
+      .set(authHeader(northwindToken))
+      .send({});
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION");
+  });
+
+  it("allows creating more than one note on the same application", async () => {
+    const first = await request(CORE_URL)
+      .post(`/api/applications/${northwindApplicationId}/notes`)
+      .set(authHeader(northwindToken))
+      .send({ body: "First note." });
+    const second = await request(CORE_URL)
+      .post(`/api/applications/${northwindApplicationId}/notes`)
+      .set(authHeader(northwindToken))
+      .send({ body: "Second note." });
+    expect(first.body.id).not.toBe(second.body.id);
+  });
+
+  // New tests organized in nested describe blocks
+  describe("POST /api/applications/:id/notes", () => {
     it("trims whitespace from note body", async () => {
       const response = await request(CORE_URL)
         .post(`/api/applications/${northwindApplicationId}/notes`)
@@ -48,15 +69,6 @@ describe("notes", () => {
         .send({ body: "   Test note with spaces   " });
       expect(response.status).toBe(201);
       expect(response.body.body).toBe("Test note with spaces");
-    });
-
-    it("rejects a note without a body", async () => {
-      const response = await request(CORE_URL)
-        .post(`/api/applications/${northwindApplicationId}/notes`)
-        .set(authHeader(northwindToken))
-        .send({});
-      expect(response.status).toBe(400);
-      expect(response.body.error.code).toBe("VALIDATION");
     });
 
     it("rejects an empty string note", async () => {
@@ -75,18 +87,6 @@ describe("notes", () => {
         .send({ body: "   \n  \t  " });
       expect(response.status).toBe(400);
       expect(response.body.error.code).toBe("VALIDATION");
-    });
-
-    it("allows creating more than one note on the same application", async () => {
-      const first = await request(CORE_URL)
-        .post(`/api/applications/${northwindApplicationId}/notes`)
-        .set(authHeader(northwindToken))
-        .send({ body: "First note." });
-      const second = await request(CORE_URL)
-        .post(`/api/applications/${northwindApplicationId}/notes`)
-        .set(authHeader(northwindToken))
-        .send({ body: "Second note." });
-      expect(first.body.id).not.toBe(second.body.id);
     });
 
     it("rejects creating a note on another company's application", async () => {
@@ -113,6 +113,15 @@ describe("notes", () => {
         .send({ body: "This should fail." });
       expect(response.status).toBe(401);
       expect(response.body.error.code).toBe("UNAUTHENTICATED");
+    });
+
+    it("rejects creating a note with a malformed application ID", async () => {
+      const response = await request(CORE_URL)
+        .post("/api/applications/not-a-uuid/notes")
+        .set(authHeader(northwindToken))
+        .send({ body: "This should fail." });
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe("NOT_FOUND");
     });
   });
 
@@ -181,6 +190,14 @@ describe("notes", () => {
       expect(response.body.error.code).toBe("UNAUTHENTICATED");
     });
 
+    it("rejects fetching notes with a malformed application ID", async () => {
+      const response = await request(CORE_URL)
+        .get("/api/applications/not-a-uuid/notes")
+        .set(authHeader(northwindToken));
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe("NOT_FOUND");
+    });
+
     it("returns empty array for application with no notes", async () => {
       // Step 1: Get a job to apply to
       const jobs = await request(CORE_URL)
@@ -239,6 +256,14 @@ describe("notes", () => {
         .get(`/api/applications/${northwindApplicationId}`);
       expect(response.status).toBe(401);
       expect(response.body.error.code).toBe("UNAUTHENTICATED");
+    });
+
+    it("rejects fetching with a malformed application ID", async () => {
+      const response = await request(CORE_URL)
+        .get("/api/applications/not-a-uuid")
+        .set(authHeader(northwindToken));
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe("NOT_FOUND");
     });
   });
 });

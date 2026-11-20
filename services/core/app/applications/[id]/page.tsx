@@ -223,6 +223,7 @@ export default function ApplicationDetailPage() {
           {/* Add Note Form */}
           <form onSubmit={handleAddNote} style={{ marginBottom: "var(--space-6)" }}>
             <Input
+              id="note-body"
               label="Add a note"
               value={noteBody}
               onChange={(e) => setNoteBody(e.target.value)}

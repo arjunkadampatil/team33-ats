@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 interface BaseInputProps {
-  id?: string;
+  id: string;
   label: string;
   error?: string;
   multiline?: boolean;
@@ -15,32 +15,31 @@ type InputProps = BaseInputProps &
   );
 
 export function Input({ id, label, error, className, multiline, rows, ...rest }: InputProps) {
-  const inputId = id || `input-${Math.random().toString(36).substring(2, 9)}`;
   const inputClass = `input${error ? " input-error" : ""}${className ? ` ${className}` : ""}`;
 
   return (
     <div className="field">
-      <label htmlFor={inputId}>{label}</label>
+      <label htmlFor={id}>{label}</label>
       {multiline ? (
         <textarea
-          id={inputId}
+          id={id}
           className={inputClass}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${inputId}-error` : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           rows={rows}
           {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
         />
       ) : (
         <input
-          id={inputId}
+          id={id}
           className={inputClass}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${inputId}-error` : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           {...(rest as InputHTMLAttributes<HTMLInputElement>)}
         />
       )}
       {error ? (
-        <span id={`${inputId}-error`} className="field-error" role="alert">
+        <span id={`${id}-error`} className="field-error" role="alert">
           {error}
         </span>
       ) : null}

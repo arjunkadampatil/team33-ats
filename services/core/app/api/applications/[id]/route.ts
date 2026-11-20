@@ -45,6 +45,8 @@ interface ApplicationDetail {
   } | null;
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function GET(request: Request, { params }: RouteParams): Promise<NextResponse> {
   const { id } = await params;
   const companyId = request.headers.get("x-auth-company-id");
@@ -53,6 +55,13 @@ export async function GET(request: Request, { params }: RouteParams): Promise<Ne
     return NextResponse.json(
       { error: { code: "UNAUTHENTICATED", message: "company_id required" } },
       { status: 401 },
+    );
+  }
+
+  if (!UUID_REGEX.test(id)) {
+    return NextResponse.json(
+      { error: { code: "NOT_FOUND", message: "application not found" } },
+      { status: 404 },
     );
   }
 
