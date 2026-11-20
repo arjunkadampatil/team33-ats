@@ -6,7 +6,7 @@
 
 ## Demo
 - App: https://team33-core.vercel.app
-- Team pitch (3 min max): Pending
+- Team pitch (3 min max): https://www.loom.com/share/4545959ea5654d578c5a2cb529651aae
 - Anand Singh (90 s max): https://www.youtube.com/watch?v=YZqbN3xIYwI
 - Bhagwati (90 s max): https://www.loom.com/share/8734799639394f82965bed5a4c0a1461
 - Maneesh Sakhwar (90 s max): https://youtu.be/2-s0zojkb7g
