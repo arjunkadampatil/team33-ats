@@ -41,6 +41,8 @@ export default function JobBoardPage() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ id: string; error: boolean; message: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,6 +62,41 @@ export default function JobBoardPage() {
       cancelled = true;
     };
   }, [id]);
+
+  const handleStageChange = async (appId: string, currentStage: Stage, newStage: Stage) => {
+    if (newStage === currentStage || updatingId === appId) return;
+
+    setUpdatingId(appId);
+    setFeedback(null);
+
+    try {
+      await apiRequest(`/api/applications/${appId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stage: newStage }),
+      });
+
+      setApplications((prev) =>
+        prev.map((app) => (app.id === appId ? { ...app, stage: newStage } : app)),
+      );
+      setFeedback({
+        id: appId,
+        error: false,
+        message: `Moved to ${newStage}`,
+      });
+      setTimeout(() => {
+        setFeedback((f) => (f?.id === appId ? null : f));
+      }, 3000);
+    } catch (err: unknown) {
+      setFeedback({
+        id: appId,
+        error: true,
+        message: err instanceof Error ? err.message : "Failed to update stage",
+      });
+    } finally {
+      setUpdatingId(null);
+    }
+  };
 
   if (loading) return <Loading label="Loading applications..." />;
 
@@ -97,6 +134,45 @@ export default function JobBoardPage() {
                             {application.candidate?.name ?? "Unknown candidate"}
                           </a>
                           <p className="muted">{application.candidate?.email}</p>
+                          <div className="card-stage-control">
+                            <label
+                              htmlFor={`stage-select-${application.id}`}
+                              className="card-stage-label"
+                            >
+                              Stage
+                            </label>
+                            <select
+                              id={`stage-select-${application.id}`}
+                              aria-label={`Change stage for ${application.candidate?.name ?? "candidate"}`}
+                              className="stage-select"
+                              value={application.stage}
+                              disabled={updatingId === application.id}
+                              onChange={(e) =>
+                                handleStageChange(
+                                  application.id,
+                                  application.stage,
+                                  e.target.value as Stage,
+                                )
+                              }
+                            >
+                              {STAGES.map((s) => (
+                                <option key={s} value={s}>
+                                  {s.charAt(0).toUpperCase() + s.slice(1)}
+                                </option>
+                              ))}
+                            </select>
+                            {updatingId === application.id && (
+                              <span className="stage-feedback muted">Updating...</span>
+                            )}
+                            {feedback?.id === application.id && (
+                              <span
+                                role={feedback.error ? "alert" : "status"}
+                                className={`stage-feedback ${feedback.error ? "stage-feedback-error" : "stage-feedback-success"}`}
+                              >
+                                {feedback.message}
+                              </span>
+                            )}
+                          </div>
                         </Card>
                       </li>
                     ))}

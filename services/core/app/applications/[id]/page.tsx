@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { apiRequest } from "../../lib/api";
-import type { Stage } from "../../lib/stages";
+import { STAGES, type Stage } from "../../lib/stages";
 import { Card } from "../../components/Card";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
@@ -51,6 +51,12 @@ export default function ApplicationDetailPage() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [notesRefreshError, setNotesRefreshError] = useState<string | null>(null);
 
+  // Flow 5: Stage management states
+  const [selectedStage, setSelectedStage] = useState<Stage | null>(null);
+  const [updatingStage, setUpdatingStage] = useState(false);
+  const [stageError, setStageError] = useState<string | null>(null);
+  const [stageSuccess, setStageSuccess] = useState<string | null>(null);
+
   const loadData = async () => {
     setLoading(true);
     setError(null);
@@ -60,6 +66,7 @@ export default function ApplicationDetailPage() {
         apiRequest<Note[]>(`/api/applications/${id}/notes`),
       ]);
       setApplication(app);
+      setSelectedStage(app.stage);
       setNotes(notesList);
       setNotesRefreshError(null);
     } catch (err: unknown) {
@@ -72,6 +79,30 @@ export default function ApplicationDetailPage() {
   useEffect(() => {
     loadData();
   }, [id]);
+
+  const handleUpdateStage = async () => {
+    if (!application || !selectedStage || selectedStage === application.stage) return;
+
+    setUpdatingStage(true);
+    setStageError(null);
+    setStageSuccess(null);
+
+    try {
+      const updated = await apiRequest<Application>(`/api/applications/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stage: selectedStage }),
+      });
+
+      setApplication((prev) => (prev ? { ...prev, stage: updated.stage } : null));
+      setStageSuccess(`Stage updated to ${selectedStage} successfully!`);
+      setTimeout(() => setStageSuccess(null), 3000);
+    } catch (err: unknown) {
+      setStageError(err instanceof Error ? err.message : "Could not update stage");
+    } finally {
+      setUpdatingStage(false);
+    }
+  };
 
   const handleAddNote = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -165,7 +196,81 @@ export default function ApplicationDetailPage() {
               <strong>Job:</strong> {application.job?.title ?? "Unknown"}
             </div>
             <div>
-              <strong>Stage:</strong> <span className={`badge stage-${application.stage}`}>{application.stage}</span>
+              <strong>Current Stage:</strong>{" "}
+              <span className={`badge stage-${application.stage}`}>{application.stage}</span>
+            </div>
+            <div style={{ marginTop: "var(--space-2)" }}>
+              <label
+                htmlFor="application-stage-select"
+                style={{
+                  display: "block",
+                  fontSize: "var(--text-sm)",
+                  fontWeight: 600,
+                  marginBottom: "var(--space-1)",
+                }}
+              >
+                Change Stage
+              </label>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "var(--space-2)",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                }}
+              >
+                <select
+                  id="application-stage-select"
+                  aria-label="Change stage"
+                  className="input stage-select"
+                  value={selectedStage ?? application.stage}
+                  onChange={(e) => {
+                    setSelectedStage(e.target.value as Stage);
+                    setStageError(null);
+                    setStageSuccess(null);
+                  }}
+                  disabled={updatingStage}
+                  style={{ width: "auto", minWidth: 160 }}
+                >
+                  {STAGES.map((s) => (
+                    <option key={s} value={s}>
+                      {s.charAt(0).toUpperCase() + s.slice(1)}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  variant="primary"
+                  onClick={handleUpdateStage}
+                  loading={updatingStage}
+                  disabled={updatingStage || (selectedStage ?? application.stage) === application.stage}
+                >
+                  Update Stage
+                </Button>
+              </div>
+              {stageSuccess && (
+                <p
+                  role="status"
+                  style={{
+                    color: "var(--color-success)",
+                    fontSize: "var(--text-sm)",
+                    marginTop: "var(--space-2)",
+                  }}
+                >
+                  {stageSuccess}
+                </p>
+              )}
+              {stageError && (
+                <p
+                  role="alert"
+                  style={{
+                    color: "var(--color-danger)",
+                    fontSize: "var(--text-sm)",
+                    marginTop: "var(--space-2)",
+                  }}
+                >
+                  {stageError}
+                </p>
+              )}
             </div>
             <div>
               <strong>Applied:</strong>{" "}
