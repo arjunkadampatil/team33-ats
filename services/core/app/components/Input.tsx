@@ -1,22 +1,43 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface BaseInputProps {
   id: string;
   label: string;
   error?: string;
+  multiline?: boolean;
+  rows?: number;
 }
 
-export function Input({ id, label, error, className, ...rest }: InputProps) {
+type InputProps = BaseInputProps &
+  (
+    | ({ multiline?: false } & InputHTMLAttributes<HTMLInputElement>)
+    | ({ multiline: true } & TextareaHTMLAttributes<HTMLTextAreaElement>)
+  );
+
+export function Input({ id, label, error, className, multiline, rows, ...rest }: InputProps) {
+  const inputClass = `input${error ? " input-error" : ""}${className ? ` ${className}` : ""}`;
+
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        className={`input${error ? " input-error" : ""}${className ? ` ${className}` : ""}`}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        {...rest}
-      />
+      {multiline ? (
+        <textarea
+          id={id}
+          className={inputClass}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          rows={rows}
+          {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
+        />
+      ) : (
+        <input
+          id={id}
+          className={inputClass}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          {...(rest as InputHTMLAttributes<HTMLInputElement>)}
+        />
+      )}
       {error ? (
         <span id={`${id}-error`} className="field-error" role="alert">
           {error}
