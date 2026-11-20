@@ -9,7 +9,7 @@
 - Team pitch (3 min max): Pending
 - Anand Singh (90 s max): https://www.youtube.com/watch?v=YZqbN3xIYwI
 - Bhagwati (90 s max): Pending
-- Maneesh Sakhwar (90 s max): Pending
+- Maneesh Sakhwar (90 s max): https://youtu.be/2-s0zojkb7g
 - Arjun Kadam (90 s max): https://www.loom.com/share/dced7f9ecb04402b90e947a948d32b14
 
 # cps-template
