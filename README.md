@@ -4,6 +4,14 @@
 - (Lead 3) Maneesh Sakhwar : https://github.com/manish404debug
 - (Lead 4) Arjun Kadam : https://github.com/arjunkadampatil
 
+## Demo
+- App: https://team33-core.vercel.app
+- Team pitch (3 min max): https://www.loom.com/share/4545959ea5654d578c5a2cb529651aae
+- Anand Singh (90 s max): https://www.youtube.com/watch?v=YZqbN3xIYwI
+- Bhagwati (90 s max): https://www.loom.com/share/8734799639394f82965bed5a4c0a1461
+- Maneesh Sakhwar (90 s max): https://youtu.be/2-s0zojkb7g
+- Arjun Kadam (90 s max): https://www.loom.com/share/dced7f9ecb04402b90e947a948d32b14
+
 # cps-template
 
 A multi-tenant applicant tracking system: three Node services (`svc-core`,
