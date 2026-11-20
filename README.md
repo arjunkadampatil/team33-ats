@@ -10,7 +10,7 @@
 - Anand Singh (90 s max): Pending
 - Bhagwati (90 s max): Pending
 - Maneesh Sakhwar (90 s max): Pending
-- Arjun Kadam (90 s max): Pending
+- Arjun Kadam (90 s max): https://www.loom.com/share/dced7f9ecb04402b90e947a948d32b14
 
 # cps-template
 
