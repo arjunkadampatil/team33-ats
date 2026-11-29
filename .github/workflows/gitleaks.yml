@@ -1,0 +1,28 @@
+name: Gitleaks
+
+# Scans the full git history on every push to a branch with an open PR and
+# on main, so a new secret anywhere in history fails CI. Full history needs
+# fetch-depth: 0, which is why this runs separately from reusable-ci.yml.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: gitleaks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks over the full history
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz \
+            | tar -xz gitleaks
+          ./gitleaks git --config .gitleaks.toml -v
