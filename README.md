@@ -1,7 +1,7 @@
 ## Team
 - (Lead 1) Anand Singh : https://github.com/terminal-wizard (M3 lead)
 - (Lead 2) Bhagwati : https://github.com/Bhagwati23
-- (Lead 3) Maneesh Sakhwar : https://github.com/manish404debug
+- (Lead 3) Maneesh Sakhwar : https://github.com/manish404debug (M3 lead)
 - (Lead 4) Arjun Kadam : https://github.com/arjunkadampatil (M3 lead)
 
 ## Demo
