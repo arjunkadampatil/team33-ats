@@ -28,37 +28,54 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  const slotResult = await pool.query(
-    "SELECT company_id, capacity FROM interview_slots WHERE id = $1",
-    [slot_id],
-  );
-  const slot = slotResult.rows[0] as { company_id: string; capacity: number } | undefined;
+  // The slot row is locked for the rest of this transaction, so concurrent
+  // bookings of the same slot wait for each other here: the capacity check
+  // and the insert then happen one request at a time per slot, while other
+  // slots are untouched and book in parallel.
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
 
-  if (!slot) {
-    return NextResponse.json(
-      { error: { code: "NOT_FOUND", message: "slot not found" } },
-      { status: 404 },
+    const slotResult = await client.query(
+      "SELECT company_id, capacity FROM interview_slots WHERE id = $1 FOR UPDATE",
+      [slot_id],
     );
-  }
+    const slot = slotResult.rows[0] as { company_id: string; capacity: number } | undefined;
 
-  const countResult = await pool.query(
-    "SELECT count(*) FROM interviews WHERE slot_id = $1",
-    [slot_id],
-  );
-  const bookedCount = Number(countResult.rows[0].count);
+    if (!slot) {
+      await client.query("ROLLBACK");
+      return NextResponse.json(
+        { error: { code: "NOT_FOUND", message: "slot not found" } },
+        { status: 404 },
+      );
+    }
 
-  if (bookedCount >= slot.capacity) {
-    return NextResponse.json(
-      { error: { code: "CONFLICT", message: "slot is full" } },
-      { status: 409 },
+    const countResult = await client.query(
+      "SELECT count(*) FROM interviews WHERE slot_id = $1",
+      [slot_id],
     );
-  }
+    const bookedCount = Number(countResult.rows[0].count);
 
-  const result = await pool.query(
-    `INSERT INTO interviews (company_id, application_id, slot_id)
-     VALUES ($1, $2, $3)
-     RETURNING id, application_id, slot_id, created_at`,
-    [slot.company_id, application_id, slot_id],
-  );
-  return NextResponse.json(result.rows[0], { status: 201 });
+    if (bookedCount >= slot.capacity) {
+      await client.query("ROLLBACK");
+      return NextResponse.json(
+        { error: { code: "CONFLICT", message: "slot is full" } },
+        { status: 409 },
+      );
+    }
+
+    const result = await client.query(
+      `INSERT INTO interviews (company_id, application_id, slot_id)
+       VALUES ($1, $2, $3)
+       RETURNING id, application_id, slot_id, created_at`,
+      [slot.company_id, application_id, slot_id],
+    );
+    await client.query("COMMIT");
+    return NextResponse.json(result.rows[0], { status: 201 });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
 }
