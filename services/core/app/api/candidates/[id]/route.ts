@@ -5,12 +5,13 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-export async function GET(_request: Request, { params }: RouteParams): Promise<NextResponse> {
+export async function GET(request: Request, { params }: RouteParams): Promise<NextResponse> {
   const { id } = await params;
+  const companyId = request.headers.get("x-auth-company-id");
 
   const result = await pool.query(
-    "SELECT id, company_id, name, email, resume_text, resume_uri, created_at FROM candidates WHERE id = $1",
-    [id],
+    "SELECT id, company_id, name, email, resume_text, resume_uri, created_at FROM candidates WHERE id = $1 AND company_id = $2",
+    [id, companyId],
   );
   const candidate = result.rows[0];
 
