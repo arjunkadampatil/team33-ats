@@ -48,6 +48,7 @@ Every error body is `{ "error": { "code", "message" } }`. `code` is one of `UNAU
 | POST | `/auth/login` | `{email, password}` | `{token}` |
 | GET | `/api/jobs` | paginated | the company's jobs |
 | POST | `/api/jobs` | `{title, description?, status?, headcount?}` | `201`, the job |
+| GET | `/api/jobs/:id/ranking` | `?limit=` (1 to 50, default 10) | the job's top applicants ranked by resume similarity, each with a score and a sentence quoted from their resume |
 | GET | `/api/candidates` | paginated | the company's candidates |
 | POST | `/api/candidates` | `{name, email, resume_text?}` | `201`, the candidate |
 | GET | `/api/candidates/:id` | | one candidate |
