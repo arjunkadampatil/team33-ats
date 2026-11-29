@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import request from "supertest";
-import { CORE_URL, NORTHWIND_ADMIN, login, authHeader } from "./helpers.js";
+import { CORE_URL, NORTHWIND_ADMIN, ACME_ADMIN, login, authHeader } from "./helpers.js";
 
 describe("candidates", () => {
   let token: string;
@@ -51,5 +51,24 @@ describe("candidates", () => {
     const fetched = await request(CORE_URL).get(`/api/candidates/${created.body.id}`).set(authHeader(token));
     expect(fetched.status).toBe(200);
     expect(fetched.body.email).toBe("fetch.me@example.test");
+  });
+
+  it("does not let one company read another company's candidate (M3-R2)", async () => {
+    const created = await request(CORE_URL)
+      .post("/api/candidates")
+      .set(authHeader(token))
+      .send({ name: "Northwind Only", email: "northwind.only@example.test" });
+    expect(created.status).toBe(201);
+
+    const acmeToken = await login(ACME_ADMIN);
+    const response = await request(CORE_URL)
+      .get(`/api/candidates/${created.body.id}`)
+      .set(authHeader(acmeToken));
+
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    expect(response.status).toBeLessThan(500);
+    expect(response.body.name).toBeUndefined();
+    expect(response.body.email).toBeUndefined();
+    expect(response.body.resume_text).toBeUndefined();
   });
 });
