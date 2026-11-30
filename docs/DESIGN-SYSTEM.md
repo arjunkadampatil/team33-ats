@@ -105,6 +105,7 @@ On small screens, containers use 16px side padding.
 | Stage badge | `badge stage-<name>` | Stage colour with soft tint |
 | List | `list` | Cards spaced with shared spacing |
 | Pager | `pager` | Right-aligned Previous and Next controls |
+| Top applicants | `components/TopApplicants.tsx`, `top-applicants`, `top-list`, `top-rank`, `top-quote`, `top-term` | A ranked shortlist on the job page: rank, name, stage badge, match percentage, a sentence quoted from the resume and the matched words |
 
 ## Rules
 

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { apiRequest } from "../../lib/api";
 import { STAGES, type Stage } from "../../lib/stages";
 import { Card } from "../../components/Card";
+import { TopApplicants } from "../../components/TopApplicants";
 import { EmptyState, ErrorState, Loading } from "../../components/States";
 
 interface Job {
@@ -106,6 +107,8 @@ export default function JobBoardPage() {
         <a href="/jobs">Jobs</a> / {job?.title ?? "Job"}
       </p>
       <h1>{job?.title ?? "Applications"}</h1>
+
+      {job && !error ? <TopApplicants jobId={id} /> : null}
 
       {error ? (
         <ErrorState message={error} />
