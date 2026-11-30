@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { pool } from "@cps-template/shared";
-import { rankByCosine } from "../../../../../src/ranking";
+import { rankByCosine, type RankResult } from "../../../../../src/ranking";
+import { rankByLLM } from "../../../../../src/llmRanking";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -63,14 +64,43 @@ export async function GET(request: Request, { params }: RouteParams): Promise<Ne
   );
   const applicants = new Map(applicantResult.rows.map((row) => [row.application_id, row]));
 
-  const ranked = rankByCosine(
-    `${job.title}\n${job.description}`,
-    applicantResult.rows.map((row) => ({ id: row.application_id, text: row.resume_text ?? "" })),
-  );
+  const jobText = `${job.title}\n${job.description}`;
+  const rankInputs = applicantResult.rows.map((row) => ({
+    id: row.application_id,
+    text: row.resume_text ?? "",
+  }));
+
+  // Groq's free tier rejects a very large prompt (HTTP 413), so a job with
+  // hundreds of applicants cannot all go to the LLM at once. A cheap cosine
+  // pass narrows the field first, and only that shortlist goes to the LLM
+  // for the real score and quote. A small job sends everyone.
+  const LLM_CANDIDATE_POOL = 30;
+  const preRanked = rankByCosine(jobText, rankInputs);
+  const shortlistIds = new Set(preRanked.slice(0, LLM_CANDIDATE_POOL).map((item) => item.id));
+  const shortlistInputs = rankInputs.filter((input) => shortlistIds.has(input.id));
+
+  // The LLM ranking is tried first. Any failure (no key, a network error, a
+  // bad or unparsable reply, a quote that isn't actually in the resume, or
+  // too large a prompt) falls back to the cosine-similarity ranking, so the
+  // endpoint always answers with a usable list.
+  let ranked: RankResult[];
+  let method: "llm" | "cosine";
+  try {
+    const llmRanked = await rankByLLM(jobText, shortlistInputs);
+    // Applicants the shortlist left out keep their cosine rank, placed after
+    // the LLM-ranked shortlist, so nobody drops out of the list entirely.
+    const rest = preRanked.filter((item) => !shortlistIds.has(item.id));
+    ranked = [...llmRanked, ...rest].map((item, index) => ({ ...item, rank: index + 1 }));
+    method = "llm";
+  } catch (err) {
+    console.error("LLM ranking failed, falling back to cosine:", err);
+    ranked = preRanked;
+    method = "cosine";
+  }
 
   return NextResponse.json({
     job_id: job.id,
-    method: "cosine",
+    method,
     total_applicants: ranked.length,
     ranked: ranked.slice(0, limit).map((item) => {
       const applicant = applicants.get(item.id)!;
