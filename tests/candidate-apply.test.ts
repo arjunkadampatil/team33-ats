@@ -55,6 +55,13 @@ describe("candidate signup, public open jobs, and PDF resume apply (M3 Task 5)",
     });
     expect(dupRes.status).toBe(409);
 
+    // Candidate token cannot access recruiter /api/* endpoints (returns 403)
+    const forbiddenRes = await request(CORE_URL)
+      .get("/api/jobs")
+      .set(authHeader(signupRes.body.token as string));
+    expect(forbiddenRes.status).toBe(403);
+    expect(forbiddenRes.body.error.code).toBe("FORBIDDEN");
+
     // 2. Recruiter creates a specific open job
     const recruiterToken = await login(NORTHWIND_ADMIN);
     const jobRes = await request(CORE_URL)

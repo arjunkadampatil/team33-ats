@@ -45,13 +45,24 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const passwordHash = hashPassword(password);
-  const result = await pool.query<{ id: string; name: string; email: string; role: string }>(
-    `INSERT INTO users (name, email, password_hash, role, company_id)
-     VALUES ($1, $2, $3, 'candidate', NULL)
-     RETURNING id, name, email, role`,
-    [name, email, passwordHash],
-  );
-  const user = result.rows[0];
+  let user: { id: string; name: string; email: string; role: string };
+  try {
+    const result = await pool.query<{ id: string; name: string; email: string; role: string }>(
+      `INSERT INTO users (name, email, password_hash, role, company_id)
+       VALUES ($1, $2, $3, 'candidate', NULL)
+       RETURNING id, name, email, role`,
+      [name, email, passwordHash],
+    );
+    user = result.rows[0];
+  } catch (err) {
+    if ((err as { code?: string }).code === "23505") {
+      return NextResponse.json(
+        { error: { code: "CONFLICT", message: "An account with this email already exists" } },
+        { status: 409 },
+      );
+    }
+    throw err;
+  }
 
   const token = await signToken({
     sub: user.id,
