@@ -1,0 +1,80 @@
+name: Seed demo data
+
+# Loads the demo jobs, candidates and applications from
+# db/seed-production-demo.ts into the production database, so the ranking
+# has realistic resumes to work on. It runs only when started by hand.
+#
+# It adds rows and never deletes or changes existing ones, and it skips demo
+# records that already exist. The target is the company of the recruiter
+# login recruiter@cpsproject.test. Leave "dry_run" ticked first to preview.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "seed demo data" to confirm'
+        required: true
+        type: string
+      dry_run:
+        description: "Preview only, write nothing"
+        required: false
+        type: boolean
+        default: true
+
+# Shares the deploy queue, so it never runs while a deploy migrates.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    env:
+      # The session pooler string, like the migrate step in deploy.yml.
+      DATABASE_URL: ${{ secrets.MIGRATION_DATABASE_URL }}
+    steps:
+      - name: Check the confirmation
+        if: inputs.confirm != 'seed demo data'
+        run: |
+          echo "::error::Type exactly: seed demo data"
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      # pnpm must exist before setup-node, because `cache: pnpm` calls it.
+      - run: corepack enable pnpm
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The seeder reads its config from the compiled dist/ of packages/shared.
+      - run: pnpm exec tsc -b packages/shared
+
+      - name: Point the seeder at the recruiter's company
+        run: |
+          company_id=$(node --input-type=module -e '
+            import pg from "pg";
+            const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+            await client.connect();
+            const { rows } = await client.query(
+              "SELECT c.id FROM users u JOIN companies c ON c.id = u.company_id WHERE u.email = $1",
+              ["recruiter@cpsproject.test"],
+            );
+            await client.end();
+            if (rows.length !== 1) { console.error("expected one company, found " + rows.length); process.exit(1); }
+            console.log(rows[0].id);
+          ')
+          sed -i "s#^const TARGET_COMPANY_ID: string | null = null;#const TARGET_COMPANY_ID: string | null = \"$company_id\";#" db/seed-production-demo.ts
+          grep -n '^const TARGET_COMPANY_ID' db/seed-production-demo.ts
+
+      - name: Preview the demo data
+        if: ${{ inputs.dry_run }}
+        run: node db/seed-production-demo.ts --dry-run
+
+      - name: Load the demo data into production
+        if: ${{ !inputs.dry_run }}
+        run: node db/seed-production-demo.ts --confirm-production
