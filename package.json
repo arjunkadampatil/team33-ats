@@ -15,6 +15,7 @@
     "build": "pnpm -r --if-present run build",
     "migrate": "node db/migrate.ts",
     "seed": "node db/seed.ts",
+    "seed:demo": "node db/seed-production-demo.ts",
     "db:push": "pnpm migrate"
   },
   "dependencies": {
@@ -23,7 +24,8 @@
     "react-dom": "19.3.0",
     "pg": "8.23.0",
     "node-pg-migrate": "9.0.0",
-    "@cps-template/shared": "workspace:*"
+    "@cps-template/shared": "workspace:*",
+    "pdf-lib": "1.17.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
