@@ -103,9 +103,15 @@ function extractRankedArray(text: string): unknown[] {
 }
 
 export async function rankByLLM(jobText: string, inputs: RankInput[]): Promise<RankResult[]> {
-  const apiKey = process.env.GROQ_API_KEY;
+  // A key pasted into a settings form often carries a trailing newline or
+  // space, which is not allowed in a header value and makes fetch throw.
+  const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey) {
     throw new Error("GROQ_API_KEY is not set");
+  }
+  // Say what is wrong without ever including the key in the message.
+  if (!/^[!-~]+$/.test(apiKey)) {
+    throw new Error("GROQ_API_KEY has a character that is not allowed in a header");
   }
   if (inputs.length === 0) {
     return [];

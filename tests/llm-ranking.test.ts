@@ -114,4 +114,33 @@ describe("rankByLLM", () => {
       rankByLLM("Backend Engineer", [{ id: "a", text: "I write Node.js APIs." }]),
     ).rejects.toThrow();
   });
+
+  it("trims whitespace around the key before it goes into the Authorization header", async () => {
+    process.env.GROQ_API_KEY = "  test-key" + String.fromCharCode(10);
+    const reply = JSON.stringify({
+      ranked: [{ id: "a", score: 0.9, quote: "I write Node.js APIs.", matched_terms: [] }],
+    });
+    const fetchMock = vi.fn().mockResolvedValue(groqResponse(reply));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await rankByLLM("Backend Engineer", [{ id: "a", text: "I write Node.js APIs." }]);
+
+    const headers = fetchMock.mock.calls[0][1].headers as Record<string, string>;
+    expect(headers.Authorization).toBe("Bearer test-key");
+  });
+
+  it("rejects a key with a character a header cannot hold, without putting the key in the message", async () => {
+    // A zero-width space is invisible but is not allowed in a header value.
+    process.env.GROQ_API_KEY = "gsk_secret" + String.fromCharCode(0x200b) + "value";
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const failure = await rankByLLM("Backend Engineer", [{ id: "a", text: "I write Node.js APIs." }]).catch(
+      (err: Error) => err,
+    );
+
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).not.toContain("gsk_secret");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

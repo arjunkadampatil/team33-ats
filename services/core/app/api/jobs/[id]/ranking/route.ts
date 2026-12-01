@@ -97,7 +97,10 @@ export async function GET(request: Request, { params }: RouteParams): Promise<Ne
     ranked = [...llmRanked, ...rest].map((item, index) => ({ ...item, rank: index + 1 }));
     method = "llm";
   } catch (err) {
-    console.error("LLM ranking failed, falling back to cosine:", err);
+    // Log only the reason, with any bearer token hidden, so an error message
+    // that quotes the Authorization header can never put the key in the logs.
+    const reason = err instanceof Error ? err.message : "unknown error";
+    console.error("LLM ranking failed, falling back to cosine:", reason.replace(/Bearer\s+\S+/gi, "Bearer [hidden]"));
     ranked = preRanked;
     method = "cosine";
   }
