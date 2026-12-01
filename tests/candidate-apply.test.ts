@@ -96,10 +96,10 @@ describe("candidate signup, public open jobs, and PDF resume apply (M3 Task 5)",
     expect(rankingRes.body.ranked.length).toBeGreaterThan(0);
     const ranked = rankingRes.body.ranked[0] as {
       name: string;
-      reason: string | null;
+      reason: { quote: string; matched_terms: string[] } | null;
     };
     expect(ranked.name).toBe("Test Candidate");
-    expect(ranked.reason).toContain("Kubernetes");
+    expect(ranked.reason?.quote).toContain("Kubernetes");
   });
 
   it("rejects non-PDF uploads with a clean 400 validation error", async () => {
