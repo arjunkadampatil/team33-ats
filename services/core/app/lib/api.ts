@@ -1,10 +1,42 @@
 export const TOKEN_KEY = "ats_token";
 
+export interface ClientAuthClaims {
+  sub: string;
+  company_id: string;
+  role: string;
+}
+
 export function getToken(): string | null {
   if (typeof window === "undefined") {
     return null;
   }
   return window.localStorage.getItem(TOKEN_KEY);
+}
+
+/**
+ * Decodes the JWT payload client-side for UI routing (not for security enforcement).
+ */
+export function getAuthClaims(): ClientAuthClaims | null {
+  const token = getToken();
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+
+  try {
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+    const payload = JSON.parse(window.atob(padded)) as Partial<ClientAuthClaims>;
+    if (typeof payload.sub === "string" && typeof payload.role === "string") {
+      return {
+        sub: payload.sub,
+        company_id: typeof payload.company_id === "string" ? payload.company_id : "",
+        role: payload.role,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export function setToken(token: string): void {
