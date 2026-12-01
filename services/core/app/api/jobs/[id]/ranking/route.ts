@@ -3,6 +3,10 @@ import { pool } from "@cps-template/shared";
 import { rankByCosine, type RankResult } from "../../../../../src/ranking";
 import { rankByLLM } from "../../../../../src/llmRanking";
 
+// Gives the LLM call (8s timeout) room to finish, or to fail and fall back
+// to cosine, within one request on hosts with a shorter default limit.
+export const maxDuration = 15;
+
 interface RouteParams {
   params: Promise<{ id: string }>;
 }

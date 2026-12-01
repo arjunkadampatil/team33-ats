@@ -4,11 +4,18 @@
 // one. Any failure (no key, network, bad JSON, an unverifiable quote) throws,
 // and the caller falls back to rankByCosine.
 
+import { isInstructionLike } from "./ranking";
 import type { RankInput, RankResult } from "./ranking";
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const MODEL = "openai/gpt-oss-20b";
 const MAX_RESUME_CHARS = 4000;
+
+// Strips the exact delimiter sequence from resume text, so a resume cannot
+// forge "<<<END_RESUME>>>" and close its own block early.
+function stripDelimiters(text: string): string {
+  return text.replace(/<<<|>>>/g, "");
+}
 
 function buildPrompt(jobText: string, inputs: RankInput[]): string {
   // Each resume sits inside its own delimited block and is introduced as
@@ -17,7 +24,7 @@ function buildPrompt(jobText: string, inputs: RankInput[]): string {
   const blocks = inputs
     .map(
       (input) =>
-        `<<<RESUME id="${input.id}">>>\n${input.text.slice(0, MAX_RESUME_CHARS)}\n<<<END_RESUME>>>`,
+        `<<<RESUME id="${input.id}">>>\n${stripDelimiters(input.text).slice(0, MAX_RESUME_CHARS)}\n<<<END_RESUME>>>`,
     )
     .join("\n\n");
 
@@ -47,7 +54,7 @@ function buildPrompt(jobText: string, inputs: RankInput[]): string {
 
 async function callGroq(prompt: string, apiKey: string): Promise<string> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15_000);
+  const timeout = setTimeout(() => controller.abort(), 8_000);
   try {
     const response = await fetch(GROQ_URL, {
       method: "POST",
@@ -109,6 +116,11 @@ export async function rankByLLM(jobText: string, inputs: RankInput[]): Promise<R
   const parsed = extractRankedArray(content);
 
   const byId = new Map(inputs.map((input) => [input.id, input.text]));
+  // Any resume with an instruction-like sentence gets the same flag the
+  // cosine ranker uses, so the panel shows its warning note either way.
+  const flaggedIds = new Set(
+    inputs.filter((input) => isInstructionLike(input.text)).map((input) => input.id),
+  );
   const scored: { id: string; score: number; reason: RankResult["reason"] }[] = [];
 
   for (const entry of parsed) {
@@ -125,10 +137,13 @@ export async function rankByLLM(jobText: string, inputs: RankInput[]): Promise<R
     const resumeText = byId.get(id);
     if (resumeText === undefined) continue;
 
-    // The model must quote the resume verbatim. A quote that does not
-    // appear in the resume is dropped, because it can't be trusted and
-    // would otherwise let a resume's own text decide what gets shown.
-    if (!quote.trim() || !resumeText.includes(quote.trim())) continue;
+    // The model must quote the resume verbatim, and the quote itself
+    // must not be an instruction aimed at the ranker: both guard against a
+    // resume deciding its own score or the text shown about it.
+    const trimmedQuote = quote.trim();
+    if (!trimmedQuote || !resumeText.includes(trimmedQuote) || isInstructionLike(trimmedQuote)) {
+      continue;
+    }
 
     const rawTerms = (entry as { matched_terms?: unknown }).matched_terms;
     const matched_terms = Array.isArray(rawTerms)
@@ -138,7 +153,7 @@ export async function rankByLLM(jobText: string, inputs: RankInput[]): Promise<R
     scored.push({
       id,
       score: Math.max(0, Math.min(1, score)),
-      reason: { quote: quote.trim(), matched_terms },
+      reason: { quote: trimmedQuote, matched_terms },
     });
   }
 
@@ -161,6 +176,6 @@ export async function rankByLLM(jobText: string, inputs: RankInput[]): Promise<R
     rank: position + 1,
     score: Math.round(item.score * 1000) / 1000,
     reason: item.reason,
-    flags: [],
+    flags: flaggedIds.has(item.id) ? ["instruction_like_text_ignored"] : [],
   }));
 }
