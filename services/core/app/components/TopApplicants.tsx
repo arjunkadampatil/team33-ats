@@ -24,6 +24,10 @@ interface Ranking {
 }
 
 const SIZES = [5, 10, 20];
+// The panel asks for the largest size once and shows the first N of it, so
+// changing N does not send another request. With the LLM ranking every
+// request is a model call, and the free tier has a daily limit.
+const MAX_SIZE = SIZES[SIZES.length - 1];
 
 const METHOD_LABELS: Record<string, string> = {
   cosine: "Ranked by how closely each resume matches the job",
@@ -42,7 +46,7 @@ export function TopApplicants({ jobId }: { jobId: string }) {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    apiRequest<Ranking>(`/api/jobs/${jobId}/ranking?limit=${size}`)
+    apiRequest<Ranking>(`/api/jobs/${jobId}/ranking?limit=${MAX_SIZE}`)
       .then((result) => {
         if (!cancelled) setRanking(result);
       })
@@ -55,23 +59,25 @@ export function TopApplicants({ jobId }: { jobId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [jobId, size]);
+  }, [jobId]);
+
+  const shown = ranking ? ranking.ranked.slice(0, size) : [];
 
   return (
     <section className="top-applicants" aria-label="Top applicants">
       <div className="top-header">
         <div>
           <h2>Top applicants</h2>
-          {ranking && ranking.ranked.length > 0 ? (
+          {shown.length > 0 && ranking ? (
             <p className="muted">
-              {METHOD_LABELS[ranking.method] ?? "Ranked by resume"}. Showing {ranking.ranked.length} of{" "}
+              {METHOD_LABELS[ranking.method] ?? "Ranked by resume"}. Showing {shown.length} of{" "}
               {ranking.total_applicants}.
             </p>
           ) : null}
         </div>
         <label className="top-size">
           Show top
-          <select value={size} onChange={(e) => setSize(Number(e.target.value))} disabled={loading}>
+          <select value={size} onChange={(e) => setSize(Number(e.target.value))}>
             {SIZES.map((n) => (
               <option key={n} value={n}>
                 {n}
@@ -85,11 +91,11 @@ export function TopApplicants({ jobId }: { jobId: string }) {
         <Loading label="Ranking applicants..." />
       ) : error ? (
         <ErrorState message={error} />
-      ) : !ranking || ranking.ranked.length === 0 ? (
+      ) : shown.length === 0 ? (
         <EmptyState message="No applicants to rank yet" />
       ) : (
         <ol className="top-list">
-          {ranking.ranked.map((applicant) => (
+          {shown.map((applicant) => (
             <li key={applicant.application_id}>
               <Card>
                 <div className="top-row">
