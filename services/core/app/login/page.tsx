@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Input } from "../components/Input";
-import { getToken, setToken, apiErrorMessage } from "../lib/api";
+import { getAuthClaims, getToken, setToken, apiErrorMessage } from "../lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,7 +16,8 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (getToken()) {
-      router.replace("/jobs");
+      const claims = getAuthClaims();
+      router.replace(claims?.role === "candidate" ? "/careers" : "/jobs");
     }
   }, [router]);
 
@@ -42,7 +43,7 @@ export default function LoginPage() {
 
       if (data && typeof data === "object" && typeof data.token === "string") {
         setToken(data.token);
-        router.replace("/jobs");
+        router.replace(data.role === "candidate" ? "/careers" : "/jobs");
       } else {
         setError("Invalid response from server");
         setLoading(false);
@@ -92,6 +93,10 @@ export default function LoginPage() {
             </Button>
           </div>
         </form>
+        <p className="muted" style={{ marginTop: "1rem", fontSize: "0.9rem" }}>
+          Looking for a role? <a href="/signup">Create a candidate account</a> or{" "}
+          <a href="/careers">browse open jobs</a>.
+        </p>
       </Card>
     </div>
   );

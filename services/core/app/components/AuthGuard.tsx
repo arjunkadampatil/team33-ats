@@ -2,14 +2,23 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getToken } from "../lib/api";
+import { getAuthClaims, getToken } from "../lib/api";
 import { Loading } from "./States";
 
 interface AuthGuardProps {
   children: ReactNode;
 }
 
-const PUBLIC_PATHS = ["/login", "/design"];
+function isPublicPath(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/design" ||
+    pathname === "/careers" ||
+    pathname.startsWith("/careers/")
+  );
+}
 
 export function AuthGuard({ children }: AuthGuardProps) {
   const pathname = usePathname();
@@ -17,25 +26,30 @@ export function AuthGuard({ children }: AuthGuardProps) {
   const [mounted, setMounted] = useState(false);
   const [isAuthed, setIsAuthed] = useState(false);
 
+  const publicRoute = isPublicPath(pathname);
+
   useEffect(() => {
     setMounted(true);
     const token = getToken();
+    const claims = getAuthClaims();
     const authed = Boolean(token);
     setIsAuthed(authed);
 
-    if (!PUBLIC_PATHS.includes(pathname) && pathname !== "/") {
-      if (!authed) {
-        router.replace("/login");
-      }
+    if (!publicRoute && !authed) {
+      router.replace("/login");
+      return;
     }
-  }, [pathname, router]);
 
-  // Public paths and the root page (which handles its own redirect) render immediately
-  if (PUBLIC_PATHS.includes(pathname) || pathname === "/") {
+    // Candidates should not land on recruiter-only pages (/jobs, /candidates, /applications)
+    if (!publicRoute && claims?.role === "candidate") {
+      router.replace("/careers");
+    }
+  }, [pathname, publicRoute, router]);
+
+  if (publicRoute) {
     return <>{children}</>;
   }
 
-  // Protected pages wait until mounted and authenticated
   if (!mounted || !isAuthed) {
     return <Loading label="Checking authentication..." />;
   }

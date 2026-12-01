@@ -16,6 +16,12 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   try {
     const claims = await verifyToken(token);
+    if (claims.role === "candidate") {
+      return NextResponse.json(
+        { error: { code: "FORBIDDEN", message: "candidates cannot access recruiter APIs" } },
+        { status: 403 },
+      );
+    }
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-auth-sub", claims.sub);
     requestHeaders.set("x-auth-company-id", claims.company_id);
