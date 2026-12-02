@@ -49,9 +49,16 @@ host. Every database command runs through the compose `db` container.
 
 The production application is live at: **https://team33-core.vercel.app**
 
-### For Recruiters
+### Demo logins (production)
 
-**Prerequisites:** You need a recruiter account in the system. Contact your administrator or use an existing seeded account.
+| Role | Email | Password |
+|---|---|---|
+| Recruiter | `recruiter@cpsproject.test` | `password123` |
+| Candidate | `candidate@cpsproject.test` | `password123` |
+
+The recruiter lands on the Jobs page. The candidate lands on the Open Positions page.
+
+### For Recruiters
 
 **Recruiter Workflow:**
 
@@ -89,16 +96,16 @@ Apply directly to jobs without creating an account:
 4. Submit your application with:
    - Your name
    - Your email address
-   - Your resume as plain text, or upload a PDF (maximum 5 MB)
+   - Your resume as a PDF (maximum 5 MB)
 5. Your application is submitted immediately
 6. Recruiters will see your application ranked against other candidates based on how well your resume matches the job
 
 #### Option 2: Create a Candidate Account (Optional)
 
-Candidates can optionally sign up for an account:
+Candidates can optionally sign up for an account, or sign in with the demo candidate login above:
 
-1. Navigate to https://team33-core.vercel.app
-2. Sign up with your name, email, and password to create a candidate account
+1. Navigate to https://team33-core.vercel.app/signup
+2. Sign up with your name, email, and password to create a candidate account (the password needs at least 6 characters)
 
 **Note:** Candidate signup and public job applications are separate workflows. Creating a candidate account does not automatically link to applications submitted through the public application form.
 
