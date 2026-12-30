@@ -18,7 +18,11 @@ The starting codebase (`cps-template`), the milestone briefs and the visible tes
 
 ## My contributions
 
-*Arjun Kadam.* I made 48 of the 148 commits on `main`, more than any other author: 37 changes and 11 merges, adding 2,107 lines and removing 141. I opened 24 pull requests, of which 23 were merged, and reviewed 18 of my teammates' pull requests.
+*Arjun Kadam.* During the course I made 48 of the 148 commits on `main`, more than any other author: 37 changes and 11 merges, adding 2,107 lines and removing 141. I opened 24 pull requests, of which 23 were merged, and reviewed 18 of my teammates' pull requests.
+
+UI redesign (Dec 2026–Jan 2027) by Arjun Kadam.
+
+- **Rankloop redesign (after the course, in this mirror only).** A frontend and UX upgrade that keeps every API contract, tenancy check and course test. Details in [Rankloop UI redesign](#rankloop-ui-redesign) below.
 
 - **Resume ranking (Milestone 3, Task 5).**
   - Wrote `src/ranking.ts`, which ranks a job's applicants by TF-IDF cosine similarity between the job and each resume. It needs no network or model. Each result comes with a sentence quoted exactly from the resume and the job's words the resume shares. Sentences that try to instruct the ranker are ignored (PR #85).
@@ -39,6 +43,28 @@ The starting codebase (`cps-template`), the milestone briefs and the visible tes
   - Job filtering and `include=candidate` for the applications API (PR #58), and the page that groups one job's applications by stage (PR #61).
 - **CI and configuration.** Moved the secret-scan job to the small runner for pull requests (PR #87, a follow-up to the M3-R4 history scan). Made `.env.example` list every variable the app reads, with a test that keeps it complete (PR #39).
 - **Reviews.** I reviewed and approved teammates' fixes, including the tenant data-leak fix on `GET /api/candidates/:id` (M3-R2, PR #75), the gitleaks history scan (M3-R4, PR #76), the LLM ranking (PR #88) and candidate sign-up with resume upload (PR #94). I also commented on the interview-slot overbooking fix (M3-R1, PR #84).
+
+## Rankloop UI redesign
+
+After the course I redesigned the UI of this mirror as **Rankloop**, a made-up product name (not a real company). The team's live deployment and course repository are untouched.
+
+| Before | After |
+|---|---|
+| ![Before: job board](docs/redesign/before/job-board-desktop.png) | ![After: job board](docs/redesign/after/job-board-desktop-light.png) |
+| ![Before: careers](docs/redesign/before/careers-desktop.png) | ![After: careers](docs/redesign/after/careers-desktop-light.png) |
+| (no dashboard before the redesign) | ![After: dashboard, dark](docs/redesign/after/dashboard-desktop-dark.png) |
+
+Every page, both themes, desktop and 360 px: [docs/redesign/](docs/redesign/).
+
+- **Design system.** Indigo and cyan on slate, light and dark themes chosen per token (all text pairs pass WCAG AA), self-hosted Inter, spacing, radius and shadow tokens, and a component set: buttons, inputs, select, badges, initials avatars, cards, table, tabs, modal and drawer on native `<dialog>`, toasts, skeletons, empty states with inline SVG illustrations and tooltips. Visible focus rings everywhere. See [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) and `/design`.
+- **Public pages.** A landing page that explains the ranking (TF-IDF cosine, then an optional LLM whose quoted sentence is checked against the resume) with **Try as recruiter** and **Try as candidate** buttons that fill the demo accounts. A careers page with search and team, location and type filters, and a job page with a drag-and-drop PDF upload that checks the 5 MB limit, shows upload progress and ends on a success screen.
+- **Recruiter app.** A sidebar shell with the company name, a top-bar candidate search and an account menu, collapsing to a drawer on phones. A dashboard with open jobs, applicants, interviews and hires, applications per week and a stage funnel, all computed from the existing API. A Kanban board per job (drag a card to change its stage, or use its stage menu), and the AI shortlist with a 0–1 score bar, the quoted resume sentence and matched keywords as chips. A candidates table with a sticky header, search, tags and paging, and a side drawer with the profile, resume, applications and tag editing.
+- **Candidate app.** My applications, with a stage timeline for each application.
+- **Small additive API changes, each with tests.** `GET /auth/me` (the signed-in user and company, for the shell), `GET /candidate/applications` (a candidate's own applications) and a `candidate_id` filter on `GET /api/applications`.
+- **Quality.** Lighthouse mobile on the production build: landing 97 performance / 100 accessibility, careers 99 / 100, dashboard 100 / 100, layout shift 0 on all three. A Playwright smoke test opens every page in both themes at desktop and 360 px and fails on console errors or sideways scrolling; it runs in CI.
+- **Run your own copy.** `pnpm demo:setup` migrates any Postgres and loads the demo company, logins and data in one command. [docs/DEPLOY-OWN-COPY.md](docs/DEPLOY-OWN-COPY.md) walks through Vercel and Neon.
+
+Known limits: there is no stage history table, so the candidate timeline shows progress up to the current stage with the applied and last-updated dates. Jobs have no team, location or type columns, so the careers filters read `Location:` and `Employment Type:` lines from the description and guess the team from the title. There is no scheduling calendar, because interview slots live in `svc-scheduling`, which is not deployed and has no route in core.
 
 ---
 
