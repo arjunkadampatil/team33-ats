@@ -5,7 +5,7 @@ export default defineConfig({
     // Every test file writes to the one shared seeded database, so run files one at a time.
     fileParallelism: false,
     // The course's tests, published after a milestone closes, run only through `pnpm test:hidden`.
-    exclude: [...configDefaults.exclude, "hidden-tests/**"],
+    exclude: [...configDefaults.exclude, "hidden-tests/**", "e2e/**"],
     reporters: ["default", "junit"],
     outputFile: {
       junit: "./junit.xml",
