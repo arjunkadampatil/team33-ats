@@ -48,7 +48,8 @@ async function main(): Promise<void> {
   const jobs = await get<{ id: string }[]>("/api/jobs?status=open&limit=5", recruiter);
   const jobId = jobs[0].id;
   const apps = await get<{ id: string }[]>(`/api/applications?job_id=${jobId}&limit=1`, recruiter);
-  const publicJobs = (await (await fetch(`${BASE}/public/jobs?limit=1`)).json()) as { id: string }[];
+  const allPublic = (await (await fetch(`${BASE}/public/jobs?limit=200`)).json()) as { id: string; description: string }[];
+  const publicJobs = [allPublic.find((j) => j.description.length > 200) ?? allPublic[0]];
 
   const pages: { name: string; path: string; token: string | null }[] = [
     { name: "landing", path: "/", token: null },
