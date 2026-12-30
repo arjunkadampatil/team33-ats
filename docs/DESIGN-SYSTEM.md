@@ -1,117 +1,126 @@
-# Design system
+# Design system: Rankloop
 
-Every page of the team-33 hiring app uses the values below. They live as CSS
-variables in `services/core/app/globals.css`. Shared components use these tokens
-so the app stays consistent.
+Rankloop is the product name of the redesigned UI (a student project, not a real
+company). Every page uses the tokens below. They live as CSS variables in
+`services/core/app/globals.css`: light values on `:root`, dark values on
+`[data-theme="dark"]`. A live preview of everything here is at `/design`.
 
-The visual direction is calm, modern and human-centered: warm neutral backgrounds,
-white surfaces, deep teal actions, muted sage accents, readable charcoal text,
-subtle borders and restrained shadows.
+The direction: calm slate surfaces, one indigo action colour, a cyan accent for
+AI evidence, and stage colours that keep their meaning in both themes.
+
+## Theme
+
+- `<html data-theme="light|dark">`. An inline script in `app/layout.tsx` sets it
+  before the first paint, from `localStorage.rl_theme` or the system setting, so
+  the page never flashes the wrong theme.
+- The toggle in the header (`ThemeToggle` in `components/Shell.tsx`) flips the
+  attribute and stores the choice.
+- Dark values are chosen per token, not inverted. Text and stage colours were
+  checked for WCAG AA (4.5:1) against their backgrounds in both themes.
 
 ## Colours
 
-| Token | Value | Use |
-|---|---|---|
-| `--color-primary` | `#205C50` | Primary actions, links, active navigation |
-| `--color-primary-hover` | `#17483F` | Primary action hover |
-| `--color-primary-active` | `#123D35` | Pressed primary actions |
-| `--color-primary-soft` | `#E7F1EC` | Selected and highlighted surfaces |
-| `--color-bg` | `#F6F7F3` | Warm page background |
-| `--color-surface` | `#FFFFFF` | Cards, forms, header |
-| `--color-surface-muted` | `#F0F3EF` | Secondary surface |
-| `--color-border` | `#E3E9E3` | Default borders |
-| `--color-border-strong` | `#D1DCD4` | Emphasized borders |
-| `--color-text` | `#202C29` | Main text |
-| `--color-text-muted` | `#65736D` | Secondary text |
-| `--color-text-subtle` | `#8A9690` | Muted supporting text |
-| `--color-success` | `#347653` | Success feedback |
-| `--color-success-soft` | `#E8F2E9` | Success backgrounds |
-| `--color-warning` | `#91651C` | Warning feedback |
-| `--color-warning-soft` | `#F4EED8` | Warning backgrounds |
-| `--color-danger` | `#B65E4B` | Errors and destructive actions |
-| `--color-danger-soft` | `#F3E1D8` | Error backgrounds |
-| `--color-info` | `#3E6F83` | Informational feedback |
-| `--color-info-soft` | `#E3EEF2` | Info backgrounds |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--color-primary` | `#4F46E5` | `#4F46E5` | Primary buttons, chart bars (light), focus |
+| `--color-primary-text` | `#4338CA` | `#A5B4FC` | Links and primary-coloured text |
+| `--color-primary-soft` | `#EEF2FF` | indigo 16% | Selected nav item, highlights |
+| `--color-accent` | `#06B6D4` | `#22D3EE` | AI evidence: quote border, score gradient |
+| `--color-bg` | `#F8FAFC` | `#020617` | Page background |
+| `--color-surface` | `#FFFFFF` | `#0F172A` | Cards, sidebar, inputs |
+| `--color-surface-muted` | `#F1F5F9` | `#1E293B` | Secondary surfaces, table header |
+| `--color-border` | `#E2E8F0` | `#1E293B` | Default borders |
+| `--color-border-strong` | `#CBD5E1` | `#334155` | Inputs, emphasised borders |
+| `--color-text` | `#0F172A` | `#F1F5F9` | Main text |
+| `--color-text-muted` | `#475569` | `#CBD5E1` | Secondary text |
+| `--color-text-subtle` | `#5B6B80` | `#94A3B8` | Hints, metadata |
+| `--color-success` / `-soft` | `#047857` | `#6EE7B7` | Success feedback |
+| `--color-warning` / `-soft` | `#B45309` | `#FCD34D` | Warnings, ranker flags |
+| `--color-danger` / `-soft` | `#BE123C` | `#FDA4AF` | Errors, destructive actions |
+| `--color-info` / `-soft` | `#0369A1` | `#7DD3FC` | Informational alerts |
 
 ## Application stages
 
-Each application stage has its own readable foreground colour and soft background.
-Keep the mapping consistent wherever stage badges or stage controls are used.
+Each stage has a foreground and a soft background, used by `StageBadge`, the
+board columns and the dashboard. A badge always shows the stage name too, so
+colour is never the only signal.
 
-| Stage | Token | Foreground | Soft background |
-|---|---|---|---|
-| Applied | `--stage-applied` | `#64736D` | `#EDF0ED` |
-| Screening | `--stage-screening` | `#477B8E` | `#E5F0F3` |
-| Interview | `--stage-interview` | `#776B98` | `#EEEAF5` |
-| Offer | `--stage-offer` | `#98732B` | `#F4EED8` |
-| Hired | `--stage-hired` | `#347653` | `#E8F2E9` |
-| Rejected | `--stage-rejected` | `#B65E4B` | `#F3E1D8` |
+| Stage | Light | Dark |
+|---|---|---|
+| Applied | `#475569` | `#CBD5E1` |
+| Screening | `#0E7490` | `#67E8F9` |
+| Interview | `#6D28D9` | `#C4B5FD` |
+| Offer | `#B45309` | `#FCD34D` |
+| Hired | `#047857` | `#6EE7B7` |
+| Rejected | `#BE123C` | `#FDA4AF` |
 
 ## Typography
 
-- Font: `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`.
-- No external fonts are downloaded.
-- Weight 400 for body text and 600 for headings, buttons and labels.
-- Body line height: 1.5; heading line height: 1.25.
+- Inter (variable, latin subset), self-hosted with `next/font/local` from
+  `app/fonts/InterVariable-latin.woff2`. No request leaves the site.
+  Inter is © The Inter Project Authors, under the SIL Open Font License
+  (`app/fonts/Inter-OFL.txt`).
+- Body 400, labels and buttons 600, headings 650 to 750 with slight negative
+  tracking. Body line height 1.5, headings 1.25.
 
-| Token | Size | Use |
-|---|---|---|
-| `--text-xs` | 12px | Compact hints and feedback |
-| `--text-sm` | 14px | Labels and secondary text |
-| `--text-md` | 16px | Body, inputs, buttons |
-| `--text-lg` | 20px | Section headings |
-| `--text-xl` | 24px | Page headings |
-| `--text-2xl` | 32px | Large headings |
-
-## Spacing
-
-All spacing is based on a 4px rhythm.
-
-| Token | Value |
+| Token | Size |
 |---|---|
-| `--space-1` | 4px |
-| `--space-2` | 8px |
-| `--space-3` | 12px |
-| `--space-4` | 16px |
-| `--space-6` | 24px |
-| `--space-8` | 32px |
+| `--text-xs` | 12px |
+| `--text-sm` | 14px |
+| `--text-md` | 16px |
+| `--text-lg` | 20px |
+| `--text-xl` | 24px |
+| `--text-2xl` | 32px |
+| `--text-3xl` | 44px |
 
-Page content is centred with a maximum width of 1100px and 24px side padding.
-On small screens, containers use 16px side padding.
+## Spacing, radius, shadow
 
-## Shape, shadow and border
+Spacing is a 4px scale: `--space-1` (4px), `-2` (8), `-3` (12), `-4` (16), `-5`
+(20), `-6` (24), `-8` (32), `-10` (40), `-12` (48), `-16` (64).
 
 | Token | Value | Use |
 |---|---|---|
-| `--radius-sm` | 8px | Buttons and inputs |
-| `--radius-md` | 12px | Cards and standard containers |
-| `--radius-lg` | 14px | Larger containers |
-| `--radius-xl` | 16px | Dialogs and floating panels |
-| `--border` | `1px solid var(--color-border)` | Shared border |
-| `--shadow-card` | `0 2px 8px rgba(32, 44, 41, 0.045)` | Cards |
-| `--shadow-hover` | `0 5px 14px rgba(32, 44, 41, 0.075)` | Hover elevation |
-| `--shadow-floating` | `0 12px 32px rgba(32, 44, 41, 0.11)` | Floating elements |
-| `--focus-ring` | `0 0 0 3px rgba(32, 92, 80, 0.18)` | Keyboard focus |
+| `--radius-sm` | 8px | Buttons, inputs, small cards |
+| `--radius-md` | 12px | Cards, tables, toasts |
+| `--radius-lg` | 16px | Dialogs, hero preview |
+| `--shadow-sm` / `-card` | 1–3px soft | Resting surfaces |
+| `--shadow-hover` | 6–16px | Hovered cards |
+| `--shadow-floating` | 16–40px | Menus, dialogs, toasts |
+| `--focus-ring` | 3px indigo halo | Every focusable control |
 
-## Shared parts
+Keyboard focus is always visible: buttons, inputs, tabs, menus and links show
+`--focus-ring` or a 2px outline on `:focus-visible`.
 
-| Part | File | Notes |
+## Components
+
+| Component | File | Notes |
 |---|---|---|
-| Button | `components/Button.tsx` | `primary`, `secondary` or `danger`; preserves loading/disabled states |
-| Input | `components/Input.tsx` | Label above, error text below |
-| Card | `components/Card.tsx` | White surface, border, medium radius, subtle shadow |
-| Job board | `board`, `board-column`, `board-cards` | Columns per stage, responsive wrapping |
-| Loading, EmptyState, ErrorState | `components/States.tsx` | Existing loading, empty and error feedback |
-| Stage badge | `badge stage-<name>` | Stage colour with soft tint |
-| List | `list` | Cards spaced with shared spacing |
-| Pager | `pager` | Right-aligned Previous and Next controls |
-| Top applicants | `components/TopApplicants.tsx`, `top-applicants`, `top-list`, `top-rank`, `top-quote`, `top-term` | A ranked shortlist on the job page: rank, name, stage badge, match percentage, a sentence quoted from the resume and the matched words |
+| Logo, Brand | `components/Logo.tsx` | Gradient tile with a loop and ranked bars; favicon is `app/icon.svg` |
+| Icon | `components/Icon.tsx` | Inline SVG, 24px grid, 2px stroke, `aria-hidden` unless labelled |
+| Button, ButtonLink, IconButton | `components/Button.tsx` | `primary`, `secondary`, `ghost`, `danger`; `sm`/`lg`; icons; loading spinner with label |
+| Input, Select | `components/Input.tsx` | Label, hint, error wired with `aria-describedby`; optional leading icon; textarea via `multiline` |
+| Badge, StageBadge, Avatar | `components/Badge.tsx` | Avatar shows initials on a colour picked from the name; all eight colours pass AA with white text |
+| Card | `card`, `card-link`, `card-header` classes | Surface, border, 12px radius |
+| Table | `table-wrap`, `table` | Sticky header, clickable rows with a real button inside |
+| Tabs | `components/Overlay.tsx` | ARIA tabs with arrow, Home and End keys |
+| Dialog (modal and drawer) | `components/Overlay.tsx` | Native `<dialog>` with `showModal()`: focus trap, Esc, backdrop click |
+| Toast | `components/Overlay.tsx` | `useToast()`; polite live region; errors stay 7s |
+| Tooltip | `components/Overlay.tsx` | Shows on hover and focus, linked with `aria-describedby` |
+| Skeleton, Loading, EmptyState, ErrorState, InlineAlert | `components/States.tsx` | Skeletons match final sizes to avoid layout shift; empty states have inline SVG illustrations |
+| PublicShell, AppShell | `components/Shell.tsx` | Public header and footer; recruiter sidebar (off-canvas under 900px), workspace switcher, top-bar search, account menu |
+| Top applicants | `components/TopApplicants.tsx` | Score bar 0–1 (`role="meter"`), quoted resume sentence, matched keywords as chips, ranker label |
+
+## Charts
+
+The dashboard draws its charts as inline SVG (no chart library). One series, one
+colour, bars with rounded tops, a recessive grid, a hover tooltip and a
+screen-reader table of the same numbers. Stage totals use horizontal bars with
+the number written beside each.
 
 ## Rules
 
-- Use design tokens instead of introducing repeated raw colours or spacing values.
-- Keep existing pages, content, routes, API calls and interaction behaviour unchanged.
-- Preserve the current button variants and input validation.
-- Use colour for emphasis and meaning, not decoration.
-- Keep hover effects subtle and focus states visible.
-- Maintain responsive layouts and prevent horizontal overflow.
+- Use tokens, not raw colours or spacing.
+- Every page works at 360px wide with no sideways scroll, in both themes.
+- Links inside running text are underlined; colour is never the only signal.
+- Skeletons take the size of the content they stand for.
+- Keep API calls, validation and behaviour the same as the backend expects.

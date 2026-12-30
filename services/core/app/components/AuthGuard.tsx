@@ -2,57 +2,58 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getAuthClaims, getToken } from "../lib/api";
+import { getAuthClaims } from "../lib/api";
 import { Loading } from "./States";
 
-interface AuthGuardProps {
-  children: ReactNode;
-}
+type Access = "public" | "candidate" | "recruiter";
 
-function isPublicPath(pathname: string): boolean {
-  return (
+function accessFor(pathname: string): Access {
+  if (
     pathname === "/" ||
     pathname === "/login" ||
     pathname === "/signup" ||
     pathname === "/design" ||
     pathname === "/careers" ||
     pathname.startsWith("/careers/")
-  );
+  ) {
+    return "public";
+  }
+  if (pathname === "/my-applications") return "candidate";
+  return "recruiter";
 }
 
-export function AuthGuard({ children }: AuthGuardProps) {
+// Client-side routing only. The API enforces access on every request.
+export function AuthGuard({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
-  const [isAuthed, setIsAuthed] = useState(false);
-
-  const publicRoute = isPublicPath(pathname);
+  const access = accessFor(pathname);
+  const [allowed, setAllowed] = useState(access === "public");
 
   useEffect(() => {
-    setMounted(true);
-    const token = getToken();
-    const claims = getAuthClaims();
-    const authed = Boolean(token);
-    setIsAuthed(authed);
-
-    if (!publicRoute && !authed) {
-      router.replace("/login");
+    if (access === "public") {
+      setAllowed(true);
       return;
     }
-
-    // Candidates should not land on recruiter-only pages (/jobs, /candidates, /applications)
-    if (!publicRoute && claims?.role === "candidate") {
-      router.replace("/careers");
+    const claims = getAuthClaims();
+    if (!claims) {
+      setAllowed(false);
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      return;
     }
-  }, [pathname, publicRoute, router]);
+    const isCandidate = claims.role === "candidate";
+    if (access === "recruiter" && isCandidate) {
+      setAllowed(false);
+      router.replace("/my-applications");
+      return;
+    }
+    if (access === "candidate" && !isCandidate) {
+      setAllowed(false);
+      router.replace("/dashboard");
+      return;
+    }
+    setAllowed(true);
+  }, [access, pathname, router]);
 
-  if (publicRoute) {
-    return <>{children}</>;
-  }
-
-  if (!mounted || !isAuthed) {
-    return <Loading label="Checking authentication..." />;
-  }
-
+  if (!allowed) return <Loading label="Checking your session..." />;
   return <>{children}</>;
 }
