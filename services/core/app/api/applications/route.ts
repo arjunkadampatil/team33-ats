@@ -36,6 +36,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   const url = new URL(request.url);
   const stage = url.searchParams.get("stage");
   const jobId = url.searchParams.get("job_id");
+  const candidateId = url.searchParams.get("candidate_id");
   // include takes a comma-separated list, for example include=interviews,candidate.
   const include = new Set((url.searchParams.get("include") ?? "").split(","));
   const limit = Math.min(Number(url.searchParams.get("limit") ?? DEFAULT_LIMIT) || DEFAULT_LIMIT, MAX_LIMIT);
@@ -44,6 +45,13 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (jobId !== null && !UUID_REGEX.test(jobId)) {
     return NextResponse.json(
       { error: { code: "VALIDATION", message: "job_id must be a uuid" } },
+      { status: 400 },
+    );
+  }
+
+  if (candidateId !== null && !UUID_REGEX.test(candidateId)) {
+    return NextResponse.json(
+      { error: { code: "VALIDATION", message: "candidate_id must be a uuid" } },
       { status: 400 },
     );
   }
@@ -57,6 +65,10 @@ export async function GET(request: Request): Promise<NextResponse> {
   if (jobId) {
     params.push(jobId);
     where += ` AND job_id = $${params.length}`;
+  }
+  if (candidateId) {
+    params.push(candidateId);
+    where += ` AND candidate_id = $${params.length}`;
   }
   params.push(limit, offset);
   const limitIndex = params.length - 1;
