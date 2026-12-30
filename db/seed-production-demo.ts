@@ -1249,16 +1249,18 @@ async function seedProductionDemo(): Promise<void> {
     let companyId: string;
     let companyName: string;
 
-    if (TARGET_COMPANY_ID) {
+    // db/setup-demo.ts passes the demo company through DEMO_COMPANY_ID.
+    const targetCompanyId = process.env.DEMO_COMPANY_ID || TARGET_COMPANY_ID;
+    if (targetCompanyId) {
       // Explicit company ID provided - validate it exists and has recruiters
       const companyResult = await client.query<{ id: string; name: string }>(
         "SELECT id, name FROM companies WHERE id = $1",
-        [TARGET_COMPANY_ID],
+        [targetCompanyId],
       );
 
       if (companyResult.rows.length === 0) {
         console.error("❌ ERROR: Configured TARGET_COMPANY_ID not found!");
-        console.error(`   Company ID: ${TARGET_COMPANY_ID}`);
+        console.error(`   Company ID: ${targetCompanyId}`);
         process.exit(1);
       }
 

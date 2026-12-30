@@ -16,6 +16,7 @@
     "migrate": "node db/migrate.ts",
     "seed": "node db/seed.ts",
     "seed:demo": "node db/seed-production-demo.ts",
+    "demo:setup": "tsc -b packages/shared && node db/migrate.ts && node db/setup-demo.ts",
     "db:push": "pnpm migrate"
   },
   "dependencies": {

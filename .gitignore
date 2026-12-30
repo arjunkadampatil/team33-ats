@@ -12,3 +12,7 @@ backups/*.sql
 services/notify/.env.local
 .codegraph/
 .vercel/
+resumes-demo/
+test-results/
+playwright-report/
+services/*/AGENTS.md
