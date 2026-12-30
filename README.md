@@ -1,3 +1,49 @@
+# Team33 ATS
+
+Team33 ATS: multi-tenant applicant tracking system, built as a 4-person team project in the Creative Problem Solving (CPS) course, Sitare University, 2026.
+
+Recruiters post jobs, candidates sign up and apply with a PDF resume, and recruiters move applications through stages, add notes, schedule interviews and see the top applicants ranked against the job. Each company sees only its own data. The system runs as three Node services (`svc-core`, `svc-scheduling` and `svc-notify`) on one Postgres database, built with Next.js, TypeScript and raw `pg`.
+
+**Live app:** https://team33-core.vercel.app (the recruiter and candidate demo logins are under [How to use](#how-to-use) below)
+
+## Team & credits
+
+- **Anand Singh:** [github.com/terminal-wizard](https://github.com/terminal-wizard) (M3 lead). [Demo video](https://www.youtube.com/watch?v=YZqbN3xIYwI)
+- **Bhagwati:** [github.com/Bhagwati23](https://github.com/Bhagwati23). [Demo video](https://www.loom.com/share/8734799639394f82965bed5a4c0a1461)
+- **Maneesh Sakhwar:** [github.com/manish404debug](https://github.com/manish404debug) (M3 lead). [Demo video](https://youtu.be/2-s0zojkb7g)
+- **Arjun Kadam:** [github.com/arjunkadampatil](https://github.com/arjunkadampatil) (M3 lead). [Demo video](https://www.loom.com/share/dced7f9ecb04402b90e947a948d32b14)
+- **Team pitch:** [3-minute video](https://www.loom.com/share/4545959ea5654d578c5a2cb529651aae)
+
+The starting codebase (`cps-template`), the milestone briefs and the visible test suite came from the course staff, and the team built on them over the semester. This repository is a mirror of the team's course repository with its full commit history: every commit keeps its original author. PR numbers below refer to pull requests in the original course repository, which is private.
+
+## My contributions
+
+*Arjun Kadam.* I made 48 of the 148 commits on `main`, more than any other author: 37 changes and 11 merges, adding 2,107 lines and removing 141. I opened 24 pull requests, of which 23 were merged, and reviewed 18 of my teammates' pull requests.
+
+- **Resume ranking (Milestone 3, Task 5).**
+  - Wrote `src/ranking.ts`, which ranks a job's applicants by TF-IDF cosine similarity between the job and each resume. It needs no network or model. Each result comes with a sentence quoted exactly from the resume and the job's words the resume shares. Sentences that try to instruct the ranker are ignored (PR #85).
+  - Added `GET /api/jobs/:id/ranking`. It validates `limit`, returns 404 for another company's job and 401 without a token. Unit and API tests cover it (PR #85).
+  - Built the top-applicants panel on the job page (PR #86), and changed it to fetch the ranking in one request (PR #89).
+  - Made the Groq API key handling safe in the LLM ranking module, which falls back to my cosine ranking. The key is trimmed, a key with a character a header cannot hold is rejected without quoting it, and bearer tokens are hidden in error logs (PR #95).
+- **Candidate search fix (M3-R3).** The search route built its SQL by pasting the search text into an `ILIKE` pattern. I replaced that with a parameterised `strpos` match, so quotes, SQL-like text and `%` are searched as plain text. Tests cover apostrophes, `' OR '1'='1`, wildcards and company isolation (PR #74). I also built the candidates list and search page (PR #60).
+- **Production deploy pipeline (Task 6).**
+  - Wrote the deploy workflow, which runs on every push to `main`. The full CI suite must pass first. Database migrations run in the deploy job before the new code goes out, and the build is deployed to Vercel as a prebuilt output.
+  - After each deploy, the workflow checks `/healthz` on the production domain until it returns 200.
+  - Moved the stack to Postgres 17 on Supabase (PR #42), and fixed the migrate step to build the shared package first (PR #43).
+- **Production data workflows.**
+  - A hand-started workflow seeds the production database (PR #62). It must be confirmed by typing a phrase, refuses to run on a database that already has users, and finishes by checking that a seeded login works.
+  - A second workflow loads the demo data (PR #97). It previews by default (a dry run), only adds rows, and shares the deploy queue so it never runs during a deploy.
+- **Features and API.**
+  - Feature flags that change without a redeploy, through a table and a public `GET /flags` route (M2-R5, PR #26).
+  - The candidate tags API: add, list and remove a candidate's tags. Adding a tag twice, even at the same moment, never duplicates it, and input is validated. Another company's candidate gets 404. 13 tests (PR #12).
+  - Job filtering and `include=candidate` for the applications API (PR #58), and the page that groups one job's applications by stage (PR #61).
+- **CI and configuration.** Moved the secret-scan job to the small runner for pull requests (PR #87, a follow-up to the M3-R4 history scan). Made `.env.example` list every variable the app reads, with a test that keeps it complete (PR #39).
+- **Reviews.** I reviewed and approved teammates' fixes, including the tenant data-leak fix on `GET /api/candidates/:id` (M3-R2, PR #75), the gitleaks history scan (M3-R4, PR #76), the LLM ranking (PR #88) and candidate sign-up with resume upload (PR #94). I also commented on the interview-slot overbooking fix (M3-R1, PR #84).
+
+---
+
+*The original course README follows, unchanged.*
+
 ## Team
 - (Lead 1) Anand Singh : https://github.com/terminal-wizard (M3 lead)
 - (Lead 2) Bhagwati : https://github.com/Bhagwati23
