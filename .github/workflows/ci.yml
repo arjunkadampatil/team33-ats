@@ -14,3 +14,46 @@ concurrency:
 jobs:
   ci:
     uses: ./.github/workflows/reusable-ci.yml
+
+  # Browser smoke test of every page, in both themes, at desktop and 360 px.
+  # A separate job so the course suite above keeps its own time limit.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      JWT_SECRET: ci-test-secret-not-for-production
+      SCHEDULING_URL: http://scheduling:3002
+      NOTIFY_URL: http://notify:3003
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/ats
+      MIGRATION_DATABASE_URL: postgres://postgres:postgres@localhost:5432/ats
+      BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: corepack enable pnpm
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - run: make up
+
+      - run: make migrate
+
+      - run: make seed
+
+      - name: Load the demo company and logins
+        run: pnpm demo:setup
+
+      - run: pnpm exec playwright test
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report
